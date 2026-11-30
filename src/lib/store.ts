@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CalendarItem, ModuleId, NewItem, Repeat } from '../types';
 import { supabase } from './supabase';
+import { lsRemove } from './ls';
 import { flushOutbox, overlay, pushOp, readOutbox, type Op } from './outbox';
 
 /**
@@ -83,7 +84,7 @@ async function migrateLegacy(): Promise<number> {
   const rows = legacy.map((it) => ({ ...toRow(it), id: /^[0-9a-f-]{36}$/i.test(it.id) ? it.id : uid() }));
   const { error } = await supabase.from('items').upsert(rows, { onConflict: 'id', ignoreDuplicates: true });
   if (error) return 0;
-  localStorage.removeItem(LEGACY_KEY);
+  lsRemove(LEGACY_KEY);
   return rows.length;
 }
 

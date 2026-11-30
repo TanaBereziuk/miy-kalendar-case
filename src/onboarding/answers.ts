@@ -37,6 +37,8 @@ export interface Activity {
   time: string;
   n: number;
   dur: 30 | 45 | 60 | 90;
+  /** «хобі» (28.11): заняття «N разів на тиждень», створене типом «хобі» — свій колір */
+  free?: boolean;
 }
 
 export interface HobbyAnswers {
@@ -120,13 +122,34 @@ export interface Answers {
   done?: DoneEntry[];
   /** стікери днів (22.11): { 'рррр-мм-дд': ['cake', 'sun'] } */
   stickers?: Record<string, string[]>;
+  /** зведення тижня закрито «×» (28.11): понеділки тижнів 'рррр-мм-дд', останні 8 */
+  wsumClosed?: string[];
+  /** цілі на рік (29.11): вкладка «цілі» правого меню; без днів — чипи в «цього тижня» */
+  goals?: Goal[];
+}
+
+/** Ціль (29.11): що, скільки разів і за який період. Дні й час — за бажанням:
+ *  є дні — ціль стає повторюваною подією в ці дні; немає — щотижня лежить чипом у «цього тижня». */
+export interface Goal {
+  id: string;
+  name: string;
+  n: number;
+  per: 'week' | 'month' | 'year';
+  /** колір і модуль: спорт — хобі (hay stacks), хобі — лавандовий, інше — green velvet */
+  kind: 'sport' | 'hobby' | 'other';
+  /** дні тижня, 0 = понеділок */
+  days?: number[];
+  /** 'HH:MM' — лише разом із днями */
+  time?: string;
+  createdAt: string;
 }
 
 /** Запис «Зроблено»: показ події (key = id події + дата показу), назва й модуль на момент позначки */
 export interface DoneEntry {
   key: string;
   title: string;
-  module: 'fop' | 'pet';
+  /** 'hobby' — відмітка заняття в статистиці звичок (27.11); в історію не йде */
+  module: 'fop' | 'pet' | 'hobby';
   date: string;
   at: string;
 }
@@ -216,6 +239,9 @@ export function withDefaults(saved: Partial<Answers> | null | undefined): Answer
     skipped: { ...saved.skipped },
     done: Array.isArray(saved.done) ? saved.done : [],
     stickers: saved.stickers && typeof saved.stickers === 'object' ? saved.stickers : {},
+    // 29.11: «×» зведення тижня раніше губився після перезавантаження — поле не переносилося сюди
+    wsumClosed: Array.isArray(saved.wsumClosed) ? saved.wsumClosed : [],
+    goals: Array.isArray(saved.goals) ? saved.goals : [],
   };
 }
 

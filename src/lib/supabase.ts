@@ -142,6 +142,7 @@ class Query implements PromiseLike<Result> {
 
     if (this.action === 'insert' || this.action === 'upsert') {
       const next = [...rows];
+      const written: Row[] = [];
       for (const p of this.payload) {
         const key = this.onConflict;
         const i = next.findIndex((r) => r[key] === p[key]);
@@ -149,20 +150,29 @@ class Query implements PromiseLike<Result> {
         if (i >= 0) {
           if (this.action === 'insert' || this.ignoreDuplicates) continue;
           next[i] = { ...next[i], ...p, updated_at: now };
+          written.push({ ...next[i] });
         } else {
           next.push({ ...base, ...p });
+          written.push({ ...base, ...p });
         }
       }
       writeTable(this.table, next);
-      return { data: null, error: null, status: 200 };
+      // 30.11: як справжня база з .select() — записані рядки (профіль зберігається латками й чекає їх у відповіді)
+      return { data: written, error: null, status: 200 };
     }
 
     if (this.action === 'update') {
+      const written: Row[] = [];
       writeTable(
         this.table,
-        rows.map((r) => (this.matches(r) ? { ...r, ...this.patch, updated_at: now } : r)),
+        rows.map((r) => {
+          if (!this.matches(r)) return r;
+          const u = { ...r, ...this.patch, updated_at: now };
+          written.push({ ...u });
+          return u;
+        }),
       );
-      return { data: null, error: null, status: 200 };
+      return { data: written, error: null, status: 200 };
     }
 
     writeTable(

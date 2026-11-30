@@ -2,7 +2,7 @@
 // Порожнє поле — найближчі події на 60 днів (без щоденних повторів, щоб ліки не забивали список);
 // з текстом — події з такою назвою чи нотаткою: спершу майбутні (найближчий повтор серії), потім минулі.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MODULES, type CalendarItem } from '../types';
+import { modOf, type CalendarItem } from '../types';
 import { DAYS_SHORT, MONTHS_GEN, addDays, fromISO, toISO, weekdayIndex } from '../lib/dates';
 import { occursOn } from '../lib/repeat';
 import { ICONS, Icon } from './Icon';
@@ -127,7 +127,7 @@ export function SearchPanel({ items, phone, onPick, onClose }: Props) {
             <section key={g.date} className="search-day">
               <h3>{dayLabel(g.date)}</h3>
               {g.list.map((h) => {
-                const m = MODULES[h.item.module];
+                const m = modOf(h.item);
                 return (
                   <button type="button" key={h.item.id + h.date} className="search-row" onClick={() => onPick(h.item, h.date)}>
                     <span className="suggest-tile" style={{ background: m.color, color: m.text }}>

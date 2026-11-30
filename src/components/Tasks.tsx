@@ -2,7 +2,7 @@
 // список задач у бічному меню (на телефоні — вікно знизу), чекліст у короткому перегляді події
 // і вибір події випадним списком (подію обирають лише так, без перетягування — рішення 18.11).
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { MODULES, type CalendarItem, type NewTask, type Task } from '../types';
+import { modOf, type CalendarItem, type NewTask, type Task } from '../types';
 import { DAYS_SHORT, MONTHS_GEN, addDays, fromISO, toISO, weekdayIndex } from '../lib/dates';
 import { isVisibleTask, toNewTask, type TaskSync } from '../lib/tasks';
 import { ICONS, Icon } from './Icon';
@@ -45,7 +45,7 @@ export function dueLabel(iso: string): string {
 }
 
 function ModTile({ item, size }: { item: CalendarItem; size: number }) {
-  const m = MODULES[item.module];
+  const m = modOf(item);
   return (
     <span className={'ev-tile s' + size} style={{ background: m.color, color: m.text }} aria-hidden="true">
       <Icon d={m.icon} size={size === 16 ? 10 : 13} />

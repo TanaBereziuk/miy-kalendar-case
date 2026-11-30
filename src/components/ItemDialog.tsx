@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { bdayName, bdaySource, bdayYear, isBirthday } from '../lib/birthday';
-import { QUICK_TYPE_ORDER, dayLabel, durLabel, quickTypeMeta, usePopoverPos, type QuickType } from './QuickAdd';
+import { HOBBY_FREE, QUICK_TYPE_ORDER, dayLabel, durLabel, quickTypeMeta, typeModule, usePopoverPos, type QuickType } from './QuickAdd';
 import { DateProp, PropInput, QfRow, TimeSelect } from './QuickFields';
 import type { Anchor } from './EventView';
 import { MODULES, MODULE_ORDER, type CalendarItem, type ModuleId, type NewItem, type NewTask, type Repeat } from '../types';
@@ -53,7 +53,7 @@ interface Props {
   /** зберегти зміни страви разом із датою й часом події */
   onUpdateDish: (dish: Dish, d: NewDish, item: CalendarItem, date: string, start: string) => void;
   /** нове заняття «N разів на тиждень» з вкладки «хобі»: ляже в рядок «без дня» */
-  onSaveHobbyN: (a: { name: string; n: number; dur: HobbyDur }) => void;
+  onSaveHobbyN: (a: { name: string; n: number; dur: HobbyDur; free?: boolean }) => void;
   /** імена улюбленців з налаштувань (для вкладки «улюбленець») */
   petNames: string[];
   /** кілька подій одразу (ліки з кількома прийомами на день) */
@@ -112,7 +112,7 @@ export function ItemDialog({ state, onClose, onSave, onDelete, onSaveDish, dishe
   const isTask = !!quick && kind === 'task';
   const [title, setTitle] = useState(state.item && isBirthday(state.item) ? bdayName(state.item) : base.title ?? '');
   const [module, setModuleState] = useState<ModuleId>(
-    quick && quick.type !== 'task' && quick.type !== 'bday' ? quick.type : base.module ?? (state.item || quick ? 'other' : 'food'),
+    quick && quick.type !== 'task' && quick.type !== 'bday' ? typeModule(quick.type) : base.module ?? (state.item || quick ? 'other' : 'food'),
   );
   const setModule = (m: ModuleId) => {
     setModuleState(m);
@@ -175,6 +175,10 @@ export function ItemDialog({ state, onClose, onSave, onDelete, onSaveDish, dishe
   const dishHeadDelete = !!state.item && !!linkedDish;
   // Вкладка «хобі» (нова подія) — поля заняття з онбордингу
   const hobbyForm = useHobbyForm(base.date ?? '', base.allDay ? undefined : base.start, base.allDay ? undefined : base.end);
+  // «хобі» (28.11): форма «іншої події» в модулі хобі, без розкладу заняття
+  const [free, setFree] = useState(quick?.type === 'hobbyFree' || state.item?.source === HOBBY_FREE);
+  const hobbyFreeOn = free && module === 'hobby';
+  // 28.11: у «хобі» ті самі поля, що й у «спорту» (розклад, день / дні, час, тривалість)
   const hobbyTab = isNew && module === 'hobby';
   // Вкладка «улюбленець» (нова подія) — поля кроку «улюбленець» з онбордингу, тип запису — випадним списком
   const petForm = usePetForm(petNames, base.date ?? '', base.allDay ? undefined : base.start);
@@ -184,13 +188,12 @@ export function ItemDialog({ state, onClose, onSave, onDelete, onSaveDish, dishe
   const fopTab = isNew && module === 'fop';
   // Профіль ФОП налаштовано (17.11, 22:29) — перелік нагадувань за профілем і «своє нагадування» з назвою, датою й часом
   const fopRemind = useFopReminderForm(fop, base.date ?? '', base.allDay ? undefined : base.start, !!quick);
-  // Страва у швидкому вікні (23.11): час обирають у полі «час», опис розгортається, як нотатка
-  const [foodTime, setFoodTime] = useState(foodStart);
-  const [dishNoteOpen, setDishNoteOpen] = useState(false);
+  // Страва у швидкому вікні (28.11): полів «час» і «опис» немає — страва стає на час клітинки
+  const foodTime = foodStart;
   // Назва, набрана до зміни типу (капсула вгорі), переходить у назву нового типу
   useEffect(() => {
     if (!quick || !base.title) return;
-    if (quick.type === 'hobby') hobbyForm.setName(base.title);
+    if (quick.type === 'hobby' || quick.type === 'hobbyFree') hobbyForm.setName(base.title);
     else if (quick.type === 'pet') petForm.setTitle(base.title);
     else if (quick.type === 'fop') {
       fopRemind.setChecked([-1]);
@@ -210,12 +213,13 @@ export function ItemDialog({ state, onClose, onSave, onDelete, onSaveDish, dishe
   const undatedOn = undated && canUndated;
   const bdayOn = bday && module === 'other' && !isTask && !undatedOn && !(state.item && foodTab);
   // Назва поточного типу — переходить у «назву справи», коли вмикають «без дати»
-  const typedName = quick?.type === 'hobby' ? hobbyForm.name : quick?.type === 'pet' ? petForm.title : quick?.type === 'food' ? dishForm.name : title;
+  const typedName = quick?.type === 'hobby' || quick?.type === 'hobbyFree' ? hobbyForm.name : quick?.type === 'pet' ? petForm.title : quick?.type === 'food' ? dishForm.name : title;
   // Вікно «подія» (редагування, 23.11): капсула типу замість чипів модулів; страву з бібліотеки не перетворюють
-  const editTypes: QuickType[] = [...MODULE_ORDER.filter((m) => m !== 'other'), 'bday', 'other'];
+  const editTypes: QuickType[] = [...MODULE_ORDER.filter((m) => m !== 'other'), 'hobbyFree', 'bday', 'other'];
   const pickEditType = (t: QuickType) => {
     setError('');
     if (t === 'task') return;
+    setFree(t === 'hobbyFree');
     if (t === 'bday') {
       setModule('other');
       setBday(true);
@@ -223,7 +227,7 @@ export function ItemDialog({ state, onClose, onSave, onDelete, onSaveDish, dishe
       return;
     }
     setBday(false);
-    setModule(t);
+    setModule(typeModule(t));
   };
   useEffect(() => {
     if (quick) onCellHidden?.(undatedOn || isTask);
@@ -240,8 +244,6 @@ export function ItemDialog({ state, onClose, onSave, onDelete, onSaveDish, dishe
   useEffect(() => {
     // вікно поруч із клітинкою спершу невидиме (поки рахуємо місце) — фокус ставимо, коли воно вже показане
     const t = window.setTimeout(() => {
-      // страва (23.11, ніч): курсор — у посиланні на рецепт, воно перше
-      if (quick && module === 'food' && !undated) return formEl?.querySelector<HTMLInputElement>('input[aria-label="Посилання на рецепт"]')?.focus();
       if (quick || (!foodTab && !hobbyTab && !petTab && !fopTab) || isTask || undated) titleRef.current?.focus();
     }, 40);
     const onKey = (e: KeyboardEvent) => {
@@ -278,7 +280,7 @@ export function ItemDialog({ state, onClose, onSave, onDelete, onSaveDish, dishe
           date: state.item?.undated ? state.item.date : toISO(new Date()),
           allDay: true,
           note: state.item?.note,
-          source: state.item?.source,
+          source: hobbyFreeOn ? HOBBY_FREE : state.item?.source,
           undated: true,
         },
         state.item?.id,
@@ -295,8 +297,8 @@ export function ItemDialog({ state, onClose, onSave, onDelete, onSaveDish, dishe
     if (hobbyTab) {
       const r = hobbyForm.build(date);
       if ('error' in r) return setError(r.error);
-      if ('n' in r) return onSaveHobbyN(r.n);
-      return onSave(r.fixed);
+      if ('n' in r) return onSaveHobbyN(hobbyFreeOn ? { ...r.n, free: true } : r.n);
+      return onSave(hobbyFreeOn ? { ...r.fixed, source: HOBBY_FREE } : r.fixed);
     }
     if (fopTab && fopSetUp && quick) {
       const r = fopRemind.buildMany();
@@ -348,7 +350,8 @@ export function ItemDialog({ state, onClose, onSave, onDelete, onSaveDish, dishe
         end: allDay ? undefined : end || undefined,
         note: note.trim() || undefined,
         repeat,
-        source: state.item?.source,
+        // хобі (28.11) позначено source; змінили тип на інший — позначку знято
+        source: hobbyFreeOn ? HOBBY_FREE : state.item?.source === HOBBY_FREE ? undefined : state.item?.source,
         // справу без дати поставили в календар (18.11)
         undated: state.item?.undated ? false : undefined,
       },
@@ -357,12 +360,8 @@ export function ItemDialog({ state, onClose, onSave, onDelete, onSaveDish, dishe
     );
   };
 
-  // Страва у швидкому вікні: збіги з бібліотекою за назвою; поки назва порожня — перші 4 страви (улюблені вгорі)
-  const fq = dishForm.name.trim().toLowerCase();
-  const foodSuggest =
-    quick && module === 'food' && !suggestOff
-      ? (fq ? dishes.filter((d) => d.name.toLowerCase().includes(fq) && d.name.toLowerCase() !== fq) : [...dishes].sort((a, b) => Number(b.fav) - Number(a.fav))).slice(0, 4)
-      : [];
+  // Страва у швидкому вікні (28.11): спершу всі збережені страви, улюблені вгорі
+  const foodChoose = quick && module === 'food' ? [...dishes].sort((a, b) => Number(b.fav) - Number(a.fav)) : [];
   const suggestionList = suggestions.length > 0 && (
               <div className="suggest" role="listbox" aria-label="Підказки">
                 {suggestions.map((x) => {
@@ -438,7 +437,7 @@ export function ItemDialog({ state, onClose, onSave, onDelete, onSaveDish, dishe
             у бічній панелі й «подія» праворуч від неї — «без дати» (позначка 14, як «весь день») */}
         <div className="qf-head">
           <TypeSelect
-            value={isTask ? 'task' : bdayOn ? 'bday' : module}
+            value={isTask ? 'task' : bdayOn ? 'bday' : hobbyFreeOn ? 'hobbyFree' : module}
             types={quick ? quick.types : editTypes}
             onChange={(t) => (quick ? quick.onType(t, undatedOn ? title : typedName) : pickEditType(t))}
             locked={!!linkedDish}
@@ -544,8 +543,8 @@ export function ItemDialog({ state, onClose, onSave, onDelete, onSaveDish, dishe
               maxLength={300}
               value={hobbyForm.name}
               onChange={(e) => hobbyForm.setName(e.target.value)}
-              placeholder="назва заняття"
-              aria-label="Назва заняття"
+              placeholder={hobbyFreeOn ? 'назва хобі' : 'назва заняття'}
+              aria-label={hobbyFreeOn ? 'Назва хобі' : 'Назва заняття'}
               autoComplete="off"
             />
             <HobbyQuickFields f={hobbyForm} />
@@ -570,62 +569,43 @@ export function ItemDialog({ state, onClose, onSave, onDelete, onSaveDish, dishe
           <FopQuickFields f={fopRemind} when={`${dayLabel(fopRemind.day)} о ${fopRemind.time}`} />
         ) : quick && module === 'food' ? (
           <>
-            {/* 23.11 (ніч): спершу посилання на рецепт — воно заповнює назву й опис; поля «день» немає —
-                страва стає на день клітинки (з «+» — на день, з якого відкрито панель) */}
-            <div className="qf-grid">
-              <QfRow k="рецепт">
-                <PropInput value={dishForm.source} onChange={dishForm.setSource} placeholder="вставте посилання" label="Посилання на рецепт" inputMode="url" noEnter />
-              </QfRow>
-              {(dishForm.busy || dishForm.info) && <p className="qf-hint">{dishForm.busy ? 'Читаю рецепт за посиланням…' : dishForm.info}</p>}
-            </div>
-            <textarea
-              className="qf-title"
-              rows={1}
-              onKeyDown={titleKey}
-              maxLength={200}
-              value={dishForm.name}
-              onChange={(e) => {
-                dishForm.setName(e.target.value);
-                setSuggestOff(false);
-              }}
-              placeholder="назва страви"
-              aria-label="Назва страви"
-              autoComplete="off"
-            />
-            {foodSuggest.length > 0 && (
-              <div className="suggest" role="listbox" aria-label="Страви з бібліотеки">
-                {foodSuggest.map((d) => (
-                  <button type="button" role="option" aria-selected={false} key={d.id} className="suggest-row" onClick={() => onPlaceDish(d, date, foodTime)}>
-                    <span className="suggest-tile" style={{ background: MODULES.food.color, color: MODULES.food.text }}>
-                      <Icon d={MODULES.food.icon} size={12} />
+            {/* 28.11 (пізніше): без поля назви — заголовок «збережені» і список страв з фото (без фото — плитка харчування);
+                натискання ставить страву одразу на день і час клітинки. Внизу — посилання на рецепт для нової страви;
+                заголовка й поля назви немає (правка власниці) */}
+            {foodChoose.length > 0 && (
+              <div className="dish-choose" role="listbox" aria-label="Збережені страви">
+                {foodChoose.map((d) => (
+                  <button type="button" role="option" aria-selected={false} key={d.id} className="dish-choose-row" onClick={() => onPlaceDish(d, date, foodTime)}>
+                    {d.photoUrl ? (
+                      <img className="dish-choose-thumb" src={d.photoUrl} alt="" loading="lazy" />
+                    ) : (
+                      <span className="dish-choose-thumb" style={{ background: MODULES.food.color, color: MODULES.food.text }}>
+                        <Icon d={MODULES.food.icon} size={16} />
+                      </span>
+                    )}
+                    <span className="dish-choose-name">
+                      {d.fav && (
+                        <span className="food-fav" role="img" aria-label="улюблена">
+                          <Icon d={MODULES.other.icon} size={10} />
+                        </span>
+                      )}
+                      {d.name}
                     </span>
-                    <span className="suggest-name">{d.name}</span>
-                    <span className="suggest-kind">з бібліотеки</span>
                   </button>
                 ))}
               </div>
             )}
             <div className="qf-grid">
-              <QfRow k="час">
-                <TimeSelect value={foodTime} onChange={setFoodTime} label="Час" />
+              <QfRow k="страва">
+                <PropInput value={dishForm.source} onChange={dishForm.setSource} placeholder="додати посилання" label="Посилання на рецепт" inputMode="url" noEnter />
               </QfRow>
-              <QfRow k="опис">
-                {dishNoteOpen || dishForm.note ? (
-                  <textarea
-                    className="qf-prop qf-note"
-                    rows={2}
-                    value={dishForm.note}
-                    autoFocus={!dishForm.note}
-                    onChange={(e) => dishForm.setNote(e.target.value)}
-                    onBlur={() => !dishForm.note.trim() && setDishNoteOpen(false)}
-                    aria-label="Опис"
-                  />
-                ) : (
-                  <button type="button" className="qf-prop empty" onClick={() => setDishNoteOpen(true)}>
-                    додати опис
-                  </button>
-                )}
-              </QfRow>
+              {/* назву не показуємо — її бере імпорт; рядок зʼявляється, лише якщо взяти назву з посилання не вдалося */}
+              {dishForm.source.trim() && !dishForm.busy && !!dishForm.error && (
+                <QfRow k="назва">
+                  <PropInput value={dishForm.name} onChange={dishForm.setName} placeholder="назва страви" label="Назва страви" />
+                </QfRow>
+              )}
+              {(dishForm.busy || dishForm.info) && <p className="qf-hint">{dishForm.busy ? 'Читаю рецепт за посиланням…' : dishForm.info}</p>}
             </div>
             {dishForm.error && (
               <p className="error" role="alert">

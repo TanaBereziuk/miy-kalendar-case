@@ -3,7 +3,7 @@
 // улюбленця на сьогодні й прострочені) на тлі кольору модуля з позначкою «нагадування». На телефоні — те саме у вікні задач;
 // блок «сьогодні і прострочене» над списком дня лишився (TodayList).
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { MODULES, type CalendarItem, type Task } from '../types';
+import { MODULES, modOf, type CalendarItem, type Task } from '../types';
 import type { DoneEntry } from '../onboarding/answers';
 import { MONTHS_GEN, fromISO, toISO } from '../lib/dates';
 import type { TodayEvent } from '../lib/today';
@@ -105,7 +105,7 @@ export function TodayList({ events, tasks, onDone, onToggleTask, onMoveEvent, on
   const close = () => setMenu(null);
   const ev = (e: TodayEvent) => {
     const k = 'e' + e.item.id + e.item.date;
-    const m = MODULES[e.item.module];
+    const m = modOf(e.item);
     return (
       <div key={k} className={'lp-row' + (menu === k ? ' menu-open' : '')}>
         <Check on={false} onClick={() => onDone(e.item)} label={`Зроблено: ${e.item.title}`} />
@@ -177,7 +177,7 @@ export function ReminderList({ events, onDone, onMove, onDelete }: ReminderProps
     <section className="lp-sec lp-remind-sec" aria-label="Нагадування">
       {events.map((e) => {
         const k = e.item.id + e.item.date;
-        const m = MODULES[e.item.module];
+        const m = modOf(e.item);
         const when = dueLabel(e.item.date) + (e.item.allDay || !e.item.start ? '' : ', ' + e.item.start);
         return (
           <div
@@ -239,6 +239,8 @@ interface PanelProps {
   /** список задач з нагадуваннями вгорі */
   tasks: ReactNode;
   history: ReactNode;
+  /** місячний календар унизу вкладки «задачі» (27.11) */
+  month?: ReactNode;
 }
 
 /** Шапка панелі (25.11): заголовок 26 («задачі» / «історія»), праворуч круглі fill 30 — «історія» (годинник; в історії
@@ -265,7 +267,7 @@ export function PanelHead({ tab, onTab, closeLabel, closeIcon, onClose }: { tab:
   );
 }
 
-export function LeftPanel({ open, tab, onTab, onToggle, tasks, history }: PanelProps) {
+export function LeftPanel({ open, tab, onTab, onToggle, tasks, history, month }: PanelProps) {
   if (!open)
     return (
       <button type="button" className="lp-tab" onClick={onToggle} aria-label="Відкрити панель «задачі»" title="Відкрити панель">
@@ -277,6 +279,7 @@ export function LeftPanel({ open, tab, onTab, onToggle, tasks, history }: PanelP
     <aside className="lp" aria-labelledby="tasks-title">
       <PanelHead tab={tab} onTab={onTab} closeLabel="Згорнути панель" closeIcon={ICONS.prev} onClose={onToggle} />
       <div className="lp-scroll">{tab === 'history' ? history : tasks}</div>
+      {tab === 'tasks' && month && <div className="lp-month-cal">{month}</div>}
     </aside>
   );
 }

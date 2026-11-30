@@ -1,7 +1,7 @@
-// «цього тижня» (етап 1 плану, 18.11; макет PendingRow): заняття «N разів на тиждень» і справи без дати
+// «цього тижня» (етап 1 плану, 18.11; макет PendingRow): заняття «N разів на тиждень», цілі без днів (29.11) і справи без дати
 // з будь-якого модуля. Чип — біла капсула з пунктиром кольору модуля і плиткою з іконкою.
 // На ноутбуці чип перетягують у день або натискають (вікно з днем і часом); на телефоні — натискають.
-import { MODULES, type CalendarItem, type ModuleId } from '../types';
+import { HOBBY_FREE_INFO, MODULES, modOf, type CalendarItem, type ModuleId, type ModuleInfo } from '../types';
 import type { PendingAct } from '../App';
 import { timesWord } from '../lib/layout';
 import { ICONS, Icon } from './Icon';
@@ -12,7 +12,7 @@ export const ACT_MIME = 'application/x-miy-act';
 export const UNDATED_ITEM_MIME = 'application/x-miy-item';
 
 /** Що зараз тягнуть із «цього тижня»: модуль і тривалість — щоб у дні показати місце, куди воно ляже */
-export const pendingDrag: { meta: { module: ModuleId; dur: number; title: string } | null } = { meta: null };
+export const pendingDrag: { meta: { module: ModuleId; dur: number; title: string; free?: boolean } | null } = { meta: null };
 
 interface Props {
   acts: PendingAct[];
@@ -25,8 +25,8 @@ interface Props {
   onDragEnd?: () => void;
 }
 
-function Chip({ module, children, onClick, drag, onDragEnd }: { module: ModuleId; children: React.ReactNode; onClick: () => void; drag?: (e: React.DragEvent) => void; onDragEnd?: () => void }) {
-  const m = MODULES[module];
+function Chip({ module, look, children, onClick, drag, onDragEnd }: { module: ModuleId; look?: ModuleInfo; children: React.ReactNode; onClick: () => void; drag?: (e: React.DragEvent) => void; onDragEnd?: () => void }) {
+  const m = look ?? MODULES[module];
   return (
     <button
       type="button"
@@ -58,13 +58,14 @@ export function PendingChips({ acts, undated, onPlan, onOpenUndated, draggable, 
       {acts.map((p) => (
         <Chip
           key={'act-' + p.name}
-          module="hobby"
+          module={p.module ?? 'hobby'}
+          look={p.free ? HOBBY_FREE_INFO : undefined}
           onClick={() => onPlan(p)}
           onDragEnd={onDragEnd}
           drag={
             draggable
               ? (e) => {
-                  pendingDrag.meta = { module: 'hobby', dur: p.dur, title: p.name };
+                  pendingDrag.meta = { module: p.module ?? 'hobby', dur: p.dur, title: p.name, free: p.free };
                   e.dataTransfer.setData(ACT_MIME, p.name);
                   e.dataTransfer.effectAllowed = 'copy';
                 }
@@ -72,15 +73,15 @@ export function PendingChips({ acts, undated, onPlan, onOpenUndated, draggable, 
           }
         >
           {p.name}
-          <span className="pending-count">
-            ще {p.total - p.done} {timesWord(p.total - p.done)}
-          </span>
+          {/* ціль на місяць чи рік (29.11) — свій підпис: «ще 1 у січні» */}
+          <span className="pending-count">{p.left ?? `ще ${p.total - p.done} ${timesWord(p.total - p.done)}`}</span>
         </Chip>
       ))}
       {undated.map((it) => (
         <Chip
           key={it.id}
           module={it.module}
+          look={modOf(it)}
           onClick={() => onOpenUndated(it)}
           onDragEnd={onDragEnd}
           drag={

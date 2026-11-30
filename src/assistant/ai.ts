@@ -47,6 +47,10 @@ interface RawAction {
   removeScope?: string;
   removeWeekdays?: number[];
   repeatInterval?: number;
+  /** справа без дати (27.11): у рядок «цього тижня», день і час користувач обере сам */
+  undated?: boolean;
+  /** «3 рази на тиждень» без днів (27.11) — заняття в «цього тижня», дні користувач обере сам */
+  timesPerWeek?: number;
   dateTo?: string;
 }
 
@@ -83,6 +87,17 @@ function toRepeat(a: RawAction): Repeat | undefined {
   return r;
 }
 
+/** тривалість заняття з часу початку й кінця — найближча з 30 / 45 / 60 / 90 хв, без часу — 60 */
+function snapDur(start?: string, end?: string): 30 | 45 | 60 | 90 {
+  if (!start || !end || !HM.test(start) || !HM.test(end)) return 60;
+  const d = toMinutes(end) - toMinutes(start);
+  if (d <= 0) return 60;
+  return ([30, 45, 60, 90] as const).reduce((a, b) => (Math.abs(b - d) < Math.abs(a - d) ? b : a));
+}
+
+/** варіант-кнопка в питанні про день: справа без дати в «цього тижня» (27.11) */
+export const NO_DATE = 'Без дати';
+
 /** «пт, 27 листопада» */
 const dayLabel = (iso: string) => {
   const d = fromISO(iso);
@@ -110,16 +125,23 @@ function toItem(a: RawAction, ctx: AiCtx): ItemOut {
   const q = `«${keep || ctx.petNames?.includes(w0) ? title : title.replace(/^./, (c) => c.toLowerCase())}»`;
   const modelDate = validDate(a.date) ? a.date : undefined;
   const date = modelDate ?? ctx.date;
-  if (!date) return { ask: { text: `На який день ${q}?`, options: ['Сьогодні', 'Завтра', dayLabel(toISO(addDays(fromISO(ctx.today), 2))).replace(/^./, (c) => c.toUpperCase())] } };
+  const module0 = MODULES.includes(a.module as ModuleId) ? (a.module as ModuleId) : 'other';
+  // «Без дати» (27.11): справа лягає в «цього тижня» — день і час користувач обере сам, перетягнувши її в календар
+  if (a.undated && (!a.repeatFreq || a.repeatFreq === 'none')) {
+    const item: NewItem = { title, module: module0, date: ctx.today, allDay: true, undated: true };
+    if (a.note?.trim()) item.note = a.note.trim().slice(0, 1000);
+    return { item };
+  }
+  if (!date) return { ask: { text: `На який день ${q}?`, options: ['Сьогодні', 'Завтра', cap(dayLabel(toISO(addDays(fromISO(ctx.today), 2)))), NO_DATE] } };
   // клітинку обрано свідомо — її день і час приймаємо навіть у минулому
   const cellDay = date === ctx.date;
-  const module = MODULES.includes(a.module as ModuleId) ? (a.module as ModuleId) : 'other';
+  const module = module0;
   const repeat = toRepeat({ ...a, date });
   let start = a.start && HM.test(a.start) ? a.start : undefined;
   if (!start && !a.allDay && cellDay && ctx.start) start = ctx.start;
   if (!start && !a.allDay) return { ask: { text: `На котру годину ${q}, ${dayLabel(date)}?`, options: timeOptions(title) } };
   if (!repeat && !cellDay && date < ctx.today)
-    return { ask: { text: `${dayLabel(date).replace(/^./, (c) => c.toUpperCase())} уже минуло. На який день ${q}?`, options: ['Сьогодні', 'Завтра'] } };
+    return { ask: { text: `${cap(dayLabel(date))} уже минуло. На який день ${q}?`, options: ['Сьогодні', 'Завтра', NO_DATE] } };
   if (!repeat && start && date === ctx.today && ctx.now && start < ctx.now && !(cellDay && start === ctx.start)) {
     const next = Math.ceil((toMinutes(ctx.now) + 1) / 60) * 60;
     const options = [...(next < 24 * 60 ? [`Сьогодні о ${hm(next)}`] : []), `Завтра о ${start}`];
@@ -185,6 +207,11 @@ export async function askAssistant(text: string, ctx: AiCtx): Promise<AiResult |
     const tasks: AiTask[] = [];
     const asks: AiAsk[] = [];
     for (const a of json.actions) {
+      const n = Number(a.timesPerWeek);
+      if (a.type === 'add' && Number.isInteger(n) && n >= 1 && n <= 14 && !(a.repeatDays ?? []).length && (a.title ?? '').trim()) {
+        plans.push({ kind: 'times', title: cap(a.title!.trim().slice(0, 300)), module: 'hobby', n, dur: snapDur(a.start, a.end) });
+        continue;
+      }
       if (a.type === 'add') {
         const r = toItem(a, ctx);
         if (r && 'ask' in r) asks.push(r.ask);

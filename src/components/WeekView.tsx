@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isBirthday } from '../lib/birthday';
 import { BdayNames } from './BdaySticker';
 import { Sticker, StickerPicker } from './Stickers';
-import { MODULES, type CalendarItem, type ModuleId } from '../types';
+import { HOBBY_FREE_INFO, MODULES, modOf, type CalendarItem, type ModuleId } from '../types';
 import { MONTHS_GEN, DAYS_SHORT, fromMinutes, sameDay, toISO, toMinutes } from '../lib/dates';
 import { HOUR_PX, eventsWord, groupRange, isNight, isPast, pad2, periodOf, placeDay, visibleGroups } from '../lib/layout';
 import { useNow } from '../lib/useNow';
@@ -13,6 +13,8 @@ import { DISH_MIME } from '../food/FoodPanel';
 import { MEAL_MIN, dishIdOf, isSlot, type Dish, type DishPlace } from '../food/dishes';
 import { isGoogle } from '../lib/google';
 import { ACT_MIME, PendingChips, pendingDrag } from './PendingChips';
+import { VisitCheck, isVisitable } from './VisitCheck';
+import { doneKey } from '../lib/today';
 
 /** Перетягування в сітці (харчування, 14.11): страва з бібліотеки або вже поставлена страва */
 export const ITEM_MIME = 'application/x-miy-item';
@@ -76,6 +78,9 @@ interface Props {
   /** стікери днів (22.11) */
   stickers?: Record<string, string[]>;
   onStickers?: (iso: string, ids: string[]) => void;
+  /** відвідування занять (28.11, ніч): ключі settings.done і відмітка / зняття з картки спорту й хобі */
+  doneKeys?: Set<string>;
+  onVisit?: (occ: CalendarItem, done: boolean) => void;
 }
 
 /** Вигляд страви в тижні (16.11, 17:18; варіант E з артборду): фото фоном із затемненням зліва й білою назвою;
@@ -119,7 +124,7 @@ function DishTitle({ title, fav }: { title: string; fav: boolean }) {
   );
 }
 
-export function WeekView({ days, items: rawItems, pending, onPlan, undated, onOpenUndated, onDropAct, showNight, onShowNight, collapsed, onToggleGroup, onOpen, onCreate, onDropDish, onMoveItem, onResizeItem, dishes = [], selected, stickers = {}, onStickers }: Props) {
+export function WeekView({ days, items: rawItems, pending, onPlan, undated, onOpenUndated, onDropAct, showNight, onShowNight, collapsed, onToggleGroup, onOpen, onCreate, onDropDish, onMoveItem, onResizeItem, dishes = [], selected, stickers = {}, onStickers, doneKeys, onVisit }: Props) {
   const dishById = new Map(dishes.map((d) => [d.id, d]));
   // Зміна тривалості (18.11): тягнемо нижній край події, крок 15 хв; поки тягнемо — подія вже показана з новим кінцем
   const [resize, setResize] = useState<{ id: string; end: string } | null>(null);
@@ -314,7 +319,7 @@ export function WeekView({ days, items: rawItems, pending, onPlan, undated, onOp
   // День з подією на весь день фарбується в колір її модуля (17.11): світлий відтінок — у CSS (.day-tint)
   const tint = (d: Date): { className: string; style?: React.CSSProperties } => {
     const first = (byDay.get(toISO(d)) ?? []).find((i) => i.allDay && !isGoogle(i) && !isBirthday(i));
-    return first ? { className: ' day-tint', style: { ['--day-tint' as string]: MODULES[first.module].color, ['--day-tint-pct' as string]: first.module === 'other' ? '10%' : '30%' } } : { className: '' };
+    return first ? { className: ' day-tint', style: { ['--day-tint' as string]: modOf(first).color, ['--day-tint-pct' as string]: first.module === 'other' ? '10%' : '30%' } } : { className: '' };
   };
 
   const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -356,10 +361,11 @@ export function WeekView({ days, items: rawItems, pending, onPlan, undated, onOp
                 title="Додати стікер"
                 onClick={() => setStickerDay(stickerDay === toISO(d) ? null : toISO(d))}
               />
-              <div className="dow">{DAYS_SHORT[i]}</div>
+              {/* 28.11 (правки власниці): спершу число, за ним день тижня в одному рядку; сьогодні — чорне коло в правому верхньому куті */}
+              {today && <span className="today-dot" aria-hidden="true" />}
               <div className="num-line">
-                <span className="num">{d.getDate()}</span>
-                {today && <span className="today-badge">сьогодні</span>}
+                <span className="num" aria-label={today ? `сьогодні, ${d.getDate()}` : undefined}>{d.getDate()}</span>
+                <span className="dow">{DAYS_SHORT[i]}</span>
               </div>
               {(() => {
                 const own = stickers[toISO(d)] ?? [];
@@ -522,7 +528,7 @@ export function WeekView({ days, items: rawItems, pending, onPlan, undated, onOp
                           type="button"
                           key={it.id}
                           className={'event slot-event' + (isPast(it, now) ? ' past' : '')}
-                          style={look?.style ?? { background: MODULES[it.module].color, color: MODULES[it.module].text }}
+                          style={look?.style ?? { background: modOf(it).color, color: modOf(it).text }}
                           onClick={() => openEv(it)}
                           draggable
                           onDragStart={(e) => {
@@ -613,11 +619,13 @@ export function WeekView({ days, items: rawItems, pending, onPlan, undated, onOp
                         };
                         const out: React.ReactNode[] = [];
                         others.forEach((it, k) => {
-                          const m = MODULES[it.module];
+                          const m = modOf(it);
+                          const pv = onVisit && isVisitable(it) && it.date <= toISO(now);
+                          const pDone = !!pv && !!doneKeys?.has(doneKey(it));
                           out.push(
                             <div
                               key={it.id}
-                              className={'period-card period-event' + (isPast(it, now) ? ' past' : '')}
+                              className={'period-card period-event' + (isPast(it, now) ? ' past' : '') + (pv ? ' has-visit' : '')}
                               style={{ ...pos(k), ['--pc' as string]: m.color, ['--pc-pct' as string]: it.module === 'other' ? '10%' : '30%' }}
                             >
                               <button type="button" className="period-head" onClick={() => openEv(it)} draggable={!isGoogle(it)} onDragStart={(e) => startDrag(e, it)}>
@@ -626,20 +634,25 @@ export function WeekView({ days, items: rawItems, pending, onPlan, undated, onOp
                                   {it.start}–{it.end}
                                 </span>
                               </button>
+                              {pv && <VisitCheck done={pDone} onToggle={() => onVisit!(it, pDone)} className="ev-visit" />}
                             </div>,
                           );
                         });
                         return out;
                       })()}
                       {placed.map(({ item, top, height, lane, lanes, short }) => {
-                        const m = MODULES[item.module];
+                        const m = modOf(item);
                         const compact = height < 44 && !short;
                         const look = dishLook(item, dishById);
+                        // відвідування (28.11, ніч): коло праворуч угорі картки спорту й хобі — сьогодні й у минулому
+                        const visit = onVisit && isVisitable(item) && item.date <= toISO(now);
+                        const visited = !!visit && !!doneKeys?.has(doneKey(item));
                         return (
                           <button
                             type="button"
                             key={item.id}
-                            className={'event' + (compact ? ' compact' : '') + (short ? ' short' : '') + (look ? ' dish-event' : '') + (isPast(item, now) ? ' past' : '') + (resize?.id === item.id ? ' resizing' : '') + (isGoogle(item) ? ' google-event' : '') + (clashes(item) ? ' clash' : '')}
+                            data-mod={item.module}
+                            className={'event' + (compact ? ' compact' : '') + (!compact && !short && height < 60 ? ' one-line' : '') + (short ? ' short' : '') + (look ? ' dish-event' : '') + (isPast(item, now) ? ' past' : '') + (resize?.id === item.id ? ' resizing' : '') + (isGoogle(item) ? ' google-event' : '') + (clashes(item) ? ' clash' : '') + (visit ? ' has-visit' : '') + (visited ? ' visited' : '')}
                             style={{
                               top: top + 1,
                               height: height - 2,
@@ -673,6 +686,7 @@ export function WeekView({ days, items: rawItems, pending, onPlan, undated, onOp
                             </span>
                               </>
                             )}
+                            {visit && <VisitCheck done={visited} onToggle={() => onVisit!(item, visited)} size={short ? 12 : 16} className="ev-visit" />}
                             {clashes(item) && <span className="ev-clash" role="img" aria-label="перетинається з Google Календарем" title="Перетинається з подією з Google Календаря" />}
                             {onResizeItem && !isGoogle(item) && (
                               <span
@@ -739,7 +753,7 @@ export function WeekView({ days, items: rawItems, pending, onPlan, undated, onOp
                         const meta = pendingDrag.meta;
                         const s = toMinutes(hover.start);
                         if (s < g.from * 60 || s >= g.to * 60) return null;
-                        const m = MODULES[meta.module];
+                        const m = meta.free ? HOBBY_FREE_INFO : MODULES[meta.module];
                         const e2 = Math.min(s + meta.dur, g.to * 60);
                         return (
                           <div
@@ -794,11 +808,11 @@ export function WeekView({ days, items: rawItems, pending, onPlan, undated, onOp
       <div className="week-row night-row">
         <div className="night-side">
           <div className="night-name">ніч</div>
-          <div className="night-range">22–06</div>
+          <div className="night-range">00–06</div>
         </div>
         <div className="night-body">
           {showNight ? (
-            <span className="muted-text">Ніч показано зверху і знизу сітки.</span>
+            <span className="muted-text">Ніч показано зверху сітки.</span>
           ) : (
             <span className="muted-text">
               Прихована · {hiddenNight > 0 ? `${hiddenNight} ${eventsWord(hiddenNight)} цього тижня` : 'подій немає'}

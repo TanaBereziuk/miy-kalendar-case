@@ -1,5 +1,5 @@
 import { Fragment, useRef, type ReactNode } from 'react';
-import { MODULES, type CalendarItem } from '../types';
+import { MODULES, modOf, type CalendarItem } from '../types';
 import type { CellSel } from './QuickAdd';
 import { DAYS_SHORT, sameDay, toISO, toMinutes } from '../lib/dates';
 import { groupOf, isPast, pad2, sortByTime } from '../lib/layout';
@@ -11,6 +11,8 @@ import { isGoogle } from '../lib/google';
 import { PendingChips } from './PendingChips';
 import { bdayName, bdaySub, isBirthday } from '../lib/birthday';
 import { Sticker } from './Stickers';
+import { VisitCheck, isVisitable } from './VisitCheck';
+import { doneKey } from '../lib/today';
 
 interface Props {
   day: Date;
@@ -30,16 +32,19 @@ interface Props {
   selected?: CellSel | null;
   /** етап 2 (21.11): блок «сьогодні» над списком дня */
   top?: ReactNode;
+  /** відвідування занять (28.11, ніч): як у тижні */
+  doneKeys?: Set<string>;
+  onVisit?: (occ: CalendarItem, done: boolean) => void;
 }
 
 const SECTIONS = [
   { id: 'morning', name: 'ранок', range: '06:00–12:00', start: '08:00' },
   { id: 'day', name: 'день', range: '12:00–18:00', start: '13:00' },
-  { id: 'evening', name: 'вечір', range: '18:00–22:00', start: '19:00' },
-  { id: 'night', name: 'ніч', range: '22:00–06:00', start: '22:00' },
+  { id: 'evening', name: 'вечір', range: '18:00–24:00', start: '19:00' },
+  { id: 'night', name: 'ніч', range: '00:00–06:00', start: '00:00' },
 ];
 
-export function TodayView({ day, days, items, pending, onPlan, undated, onOpenUndated, onPickDay, onOpen, onCreate, onSwipe, selected, top }: Props) {
+export function TodayView({ day, days, items, pending, onPlan, undated, onOpenUndated, onPickDay, onOpen, onCreate, onSwipe, selected, top, doneKeys, onVisit }: Props) {
   const now = useNow();
   const iso = toISO(day);
   const dayItems = items.filter((i) => i.date === iso);
@@ -93,7 +98,7 @@ export function TodayView({ day, days, items, pending, onPlan, undated, onOpenUn
               aria-selected={on}
               key={toISO(d)}
               className={'strip-day' + (on ? ' on' : '') + (sameDay(d, now) ? ' is-today' : '') + (whole ? ' day-tint' : '')}
-              style={whole ? ({ ['--day-tint' as string]: MODULES[whole.module].color, ['--day-tint-pct' as string]: whole.module === 'other' ? '10%' : '30%' } as React.CSSProperties) : undefined}
+              style={whole ? ({ ['--day-tint' as string]: modOf(whole).color, ['--day-tint-pct' as string]: whole.module === 'other' ? '10%' : '30%' } as React.CSSProperties) : undefined}
               onClick={() => onPickDay(d)}
             >
               <span className="dow">{DAYS_SHORT[i]}</span>
@@ -157,13 +162,13 @@ export function TodayView({ day, days, items, pending, onPlan, undated, onOpenUn
                   const nowMin = now.getHours() * 60 + now.getMinutes();
                   const startsLater = (x: CalendarItem) => !!x.start && toMinutes(x.start) > nowMin;
                   const g = SECTION_RANGE[s.id];
-                  const inGroup = s.id === 'night' ? nowMin >= 22 * 60 || nowMin < 6 * 60 : nowMin >= g[0] * 60 && nowMin < g[1] * 60;
+                  const inGroup = nowMin >= g[0] * 60 && nowMin < g[1] * 60;
                   const marker =
                     isToday && inGroup && startsLater(it) && (i === 0 || !startsLater(list[i - 1]));
                   return (
                     <Fragment key={it.id}>
                       {marker && <NowRow now={now} />}
-                      <Row item={it} onOpen={onOpen} past={isPast(it, now)} />
+                      <Row item={it} onOpen={onOpen} past={isPast(it, now)} visit={onVisit && isVisitable(it) && it.date <= toISO(now) ? { done: !!doneKeys?.has(doneKey(it)), onToggle: (d) => onVisit(it, d) } : undefined} />
                     </Fragment>
                   );
                 })}
@@ -190,7 +195,7 @@ export function TodayView({ day, days, items, pending, onPlan, undated, onOpenUn
   );
 }
 
-const SECTION_RANGE: Record<string, [number, number]> = { morning: [6, 12], day: [12, 18], evening: [18, 22], night: [22, 30] };
+const SECTION_RANGE: Record<string, [number, number]> = { morning: [6, 12], day: [12, 18], evening: [18, 24], night: [0, 6] }; // 28.11: вечір до 24:00
 
 function NowRow({ now }: { now: Date }) {
   return (
@@ -200,10 +205,10 @@ function NowRow({ now }: { now: Date }) {
   );
 }
 
-function Row({ item, onOpen, past }: { item: CalendarItem; onOpen: (i: CalendarItem) => void; past?: boolean }) {
-  const m = MODULES[item.module];
+function Row({ item, onOpen, past, visit }: { item: CalendarItem; onOpen: (i: CalendarItem) => void; past?: boolean; visit?: { done: boolean; onToggle: (done: boolean) => void } }) {
+  const m = modOf(item);
   return (
-    <button type="button" className={'row-item' + (past ? ' past' : '') + (isGoogle(item) ? ' google-row' : '')} onClick={() => onOpen(item)}>
+    <button type="button" className={'row-item' + (past ? ' past' : '') + (isGoogle(item) ? ' google-row' : '') + (visit?.done ? ' visited' : '')} onClick={() => onOpen(item)}>
       {isBirthday(item) ? (
         <span className="row-tile cake-tile"><Sticker id="cake" size={44} /></span>
       ) : isGoogle(item) ? (
@@ -222,6 +227,7 @@ function Row({ item, onOpen, past }: { item: CalendarItem; onOpen: (i: CalendarI
           {isGoogle(item) ? ' · Google' : ''}
         </span>
       </span>
+      {visit && <VisitCheck done={visit.done} onToggle={() => visit.onToggle(visit.done)} size={22} className="row-visit" />}
     </button>
   );
 }

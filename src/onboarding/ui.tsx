@@ -17,10 +17,10 @@ export const OI = {
 
 // Кольори модулів в онбордингу (як у прототипі — трохи насиченіші за сітку)
 export const ONB_MOD = {
-  food: { bg: '#8DC88A', name: 'Харчування', icon: 'M3 3h2v5h1V3h2v5h1V3h2v8H8v10H6V11H3zM15 3h4v18h-3v-7h-1z' },
-  fop: { bg: '#FF7A4D', name: 'Звітність ФОП', icon: 'M5 2h10l5 5v15H5zM8 11h9v2H8zM8 15h9v2H8z' },
-  hobby: { bg: '#A98BEB', name: 'Хобі та спорт', icon: 'M1 9h2V7h4v10H3v-2H1zM23 9h-2V7h-4v10h4v-2h2zM7 11h10v2H7z' },
-  pet: { bg: '#7DBDB5', name: 'Улюбленець', icon: 'M2 10h4v4H2zM7 5h4v4H7zM13 5h4v4h-4zM18 10h4v4h-4zM12 12l7 5v4H5v-4z' },
+  food: { bg: '#B2DD9E', name: 'Харчування', icon: 'M3 3h2v5h1V3h2v5h1V3h2v8H8v10H6V11H3zM15 3h4v18h-3v-7h-1z' },
+  fop: { bg: '#FFB36B', name: 'Звітність ФОП', icon: 'M5 2h10l5 5v15H5zM8 11h9v2H8zM8 15h9v2H8z' },
+  hobby: { bg: '#EFCB84', name: 'Хобі та спорт', icon: 'M1 9h2V7h4v10H3v-2H1zM23 9h-2V7h-4v10h4v-2h2zM7 11h10v2H7z' },
+  pet: { bg: '#2488C5', fg: '#F6D96B', name: 'Улюбленець', icon: 'M2 10h4v4H2zM7 5h4v4H7zM13 5h4v4h-4zM18 10h4v4h-4zM12 12l7 5v4H5v-4z' },
 };
 
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -60,7 +60,7 @@ export function Segmented<T extends string | number>({
 
 export function ModTile({ k, size = 44 }: { k: keyof typeof ONB_MOD; size?: number }) {
   return (
-    <span className="mod-tile" style={{ width: size, height: size, borderRadius: Math.round(size * 0.27), background: ONB_MOD[k].bg }}>
+    <span className="mod-tile" style={{ width: size, height: size, borderRadius: Math.round(size * 0.27), background: ONB_MOD[k].bg, color: (ONB_MOD[k] as { fg?: string }).fg }}>
       <Icon d={ONB_MOD[k].icon} size={Math.round(size * 0.55)} />
     </span>
   );

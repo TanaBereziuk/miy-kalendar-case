@@ -4,6 +4,10 @@
 import { defaultAnswers, newMed, newPet, type Answers } from '../onboarding/answers';
 import { generateItems } from '../onboarding/generate';
 import { addDays, startOfWeek, toISO } from '../lib/dates';
+import { expandForDays } from '../lib/repeat';
+import { goalDayKey } from '../lib/goals';
+import { doneKey } from '../lib/today';
+import type { CalendarItem } from '../types';
 import type { NewItem } from '../types';
 
 const id = () =>
@@ -81,6 +85,17 @@ function demoAnswers(today: Date): Answers {
   pet.vetTime = '17:30';
   pet.vetBook = true;
   a.pet.pets = [pet];
+
+  // Цілі на рік (30.11): з днями — ті самі заняття, що в розкладі; без днів — чипи в «цього тижня»
+  const at = new Date().toISOString();
+  a.goals = [
+    { id: 'g-dance', name: 'танці', n: 2, per: 'week', kind: 'sport', createdAt: at },
+    { id: 'g-run', name: 'біг', n: 2, per: 'week', kind: 'sport', createdAt: at },
+    { id: 'g-yoga', name: 'йога', n: 1, per: 'week', kind: 'sport', createdAt: at },
+    { id: 'g-read', name: 'читання', n: 3, per: 'week', kind: 'hobby', createdAt: at },
+    { id: 'g-eng', name: 'англійська', n: 2, per: 'week', kind: 'hobby', createdAt: at },
+    { id: 'g-theatre', name: 'театр і кіно', n: 1, per: 'month', kind: 'other', createdAt: at },
+  ];
 
   // Стікери-коти: на сьогоднішньому дні і в одній клітинці
   const monday = startOfWeek(today);
@@ -160,8 +175,8 @@ export function seedTables(today = new Date(), empty = false): Record<string, Re
   }));
   // Дві страви на весь вечір суботи (стопка фото на смузі «вечір», 26.11) і страва в смузі «ранок» пʼятниці
   mealItems.push(
-    { title: 'Запечена курка', module: 'food', date: day(5), allDay: false, start: '18:00', end: '22:00', source: `dish:${dishByName('Запечена курка').id}#period` },
-    { title: 'Табуле з булгуром', module: 'food', date: day(5), allDay: false, start: '18:00', end: '22:00', source: `dish:${dishByName('Табуле з булгуром').id}#period` },
+    { title: 'Запечена курка', module: 'food', date: day(5), allDay: false, start: '18:00', end: '23:59', source: `dish:${dishByName('Запечена курка').id}#period` },
+    { title: 'Табуле з булгуром', module: 'food', date: day(5), allDay: false, start: '18:00', end: '23:59', source: `dish:${dishByName('Табуле з булгуром').id}#period` },
     { title: 'Вівсянка з ягодами', module: 'food', date: day(4), allDay: false, start: '08:00', end: '09:00', source: `dish:${dishByName('Вівсянка з ягодами').id}#slot` },
   );
 
@@ -177,7 +192,32 @@ export function seedTables(today = new Date(), empty = false): Record<string, Re
     { title: 'Купити новий килимок для йоги', module: 'hobby', date: toISO(today), allDay: false, start: '09:00', end: '10:00', undated: true },
   ];
 
+  // Цілі (30.11): англійська двічі на тиждень і театр — щоб у статистиці цілей була історія місяця
+  const monthAgo = toISO(addDays(startOfWeek(today), -28));
+  manual.push(
+    { title: 'англійська', module: 'hobby', date: monthAgo, allDay: false, start: '19:00', end: '20:00', source: 'hobby:free', repeat: { freq: 'weekly', days: [1, 3] } },
+    { title: 'театр і кіно', module: 'other', date: toISO(addDays(today, -16)), allDay: false, start: '19:00', end: '21:00' },
+  );
   const items = [...generateItems(answers, today), ...mealItems, ...manual].map(itemRow);
+  // заняття з розкладу почалися на 4 тижні раніше — у статистиці видно минулі тижні
+  items.forEach((r) => {
+    if (r.module === 'hobby' && r.repeat && String(r.source ?? '').startsWith('onb:')) r.date = monthAgo;
+  });
+
+  // Відмітки (30.11): заняття цього місяця до сьогодні — відвідано два з трьох; «читання» — кілька днів без плану
+  {
+    const first = new Date(today.getFullYear(), today.getMonth(), 1);
+    const past: Date[] = [];
+    for (let d = first; toISO(d) < toISO(today); d = addDays(d, 1)) past.push(d);
+    const occ = expandForDays(items.filter((r) => r.module === 'hobby' && !r.undated) as unknown as CalendarItem[], past);
+    const at = new Date().toISOString();
+    answers.done = occ
+      .filter((_, i) => i % 3 !== 2)
+      .map((o) => ({ key: doneKey(o), title: o.title, module: 'hobby' as const, date: o.date, at }));
+    past
+      .filter((_, i) => i % 4 === 1)
+      .forEach((d) => answers.done!.push({ key: goalDayKey('читання', toISO(d)), title: 'читання', module: 'hobby', date: toISO(d), at }));
+  }
   const vet = items.find((r) => r.module === 'pet' && /ветеринар/i.test(r.title));
 
   const now = new Date().toISOString();

@@ -29,6 +29,8 @@ export type Plan =
   | { kind: 'remove'; query: RemoveQuery }
   /** задача (26.11): справа-дія без часу; item — та сама справа подією, якщо таблиці задач немає */
   | { kind: 'task'; title: string; due?: string; item: NewItem }
+  /** заняття «N разів на тиждень» без днів (27.11) — чип у «цього тижня», дні користувач обирає сам */
+  | { kind: 'times'; title: string; module: ModuleId; n: number; dur: 30 | 45 | 60 | 90 }
   /** «що в мене завтра?» (26.11) — показати заплановане з from до to */
   | { kind: 'list'; from: string; to: string }
   /** відповідь без змін у календарі: подяка, привітання, питання не про плани */
@@ -173,6 +175,10 @@ interface Parsed {
   badDate?: boolean;
   /** кінець після півночі обрізано до 23:59 */
   clipped?: boolean;
+  /** «без дати», «колись» (27.11) — справа в «цього тижня», день і час користувач обере сам */
+  undated?: boolean;
+  /** «3 рази на тиждень» (27.11) — заняття «N разів на тиждень», якщо днів не названо */
+  times?: number;
 }
 
 function extract(raw: string, ctx: ParseCtx, forRemove = false): Parsed {
@@ -200,6 +206,12 @@ function extract(raw: string, ctx: ParseCtx, forRemove = false): Parsed {
   let repeat: Repeat['freq'] | undefined;
   let until: string | undefined;
   let interval: number | undefined;
+  // «3 рази на тиждень», «двічі на тиждень» (27.11) — заняття «N разів на тиждень»
+  let times: number | undefined;
+  const TIMES: Record<string, number> = { два: 2, дві: 2, три: 3, чотири: 4, 'пʼять': 5, шість: 6, сім: 7, двічі: 2, тричі: 3 };
+  for (const m of take(c, new RegExp(`${L}(?:(\\d+|два|дві|три|чотири|пʼять|шість|сім)\\s+раз(?:и|ів)?|(двічі|тричі))\\s+на\\s+тиждень${R}`))) {
+    times = TIMES[m[1] ?? m[2]] ?? Number(m[1]);
+  }
   // «кожні два тижні», «раз на три дні», «щодругого дня» (26.11)
   const NUM: Record<string, number> = { два: 2, дві: 2, три: 3, чотири: 4 };
   for (const m of take(c, new RegExp(`${L}(?:кожн(?:і|их)|раз на)\\s+(\\d+|два|дві|три|чотири)\\s+(тиж\\S*|дн\\S*|місяц\\S*)${R}`))) {
@@ -222,6 +234,7 @@ function extract(raw: string, ctx: ParseCtx, forRemove = false): Parsed {
   if (take(c, new RegExp(`${L}до кінця місяця${R}`)).length) until = toISO(new Date(today.getFullYear(), today.getMonth() + 1, 0));
 
   // дати: «20 листопада», «20.11», «20.11.2026»
+  const undated = take(c, new RegExp(`${L}(?:без (?:конкретної )?дати|без (?:конкретного )?дня|колись|якось)${R}`)).length > 0;
   const dates: string[] = [];
   let badDate = false;
   const mkDate = (d: number, mo: number, y?: number) => {
@@ -236,6 +249,14 @@ function extract(raw: string, ctx: ParseCtx, forRemove = false): Parsed {
     if (!y && dt < today) dt = new Date(year + 1, mo, d);
     return toISO(dt);
   };
+  // «на 1 число», «15-го числа» (27.11) — найближче таке число місяця
+  for (const m of take(c, new RegExp(`${L}(?:на\\s+)?(\\d{1,2})(?:-?го)?\\s+числ[оа]${R}`))) {
+    const d = Number(m[1]);
+    const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const mo = d >= t0.getDate() ? t0.getMonth() : t0.getMonth() + 1;
+    const iso = mkDate(d, mo % 12, t0.getFullYear() + (mo > 11 ? 1 : 0));
+    if (iso) dates.push(iso);
+  }
   // «з 20 по 27 грудня», «з 28 грудня до 3 січня» — кілька днів поспіль (26.11)
   let span = false;
   for (const m of take(c, new RegExp(`${L}з\\s+(\\d{1,2})(?:\\s+(${MONTH_RE}))?\\s+(?:по|до)\\s+(\\d{1,2})\\s+(${MONTH_RE})${R}`))) {
@@ -388,7 +409,7 @@ function extract(raw: string, ctx: ParseCtx, forRemove = false): Parsed {
   let title = pieces.join(' ').replace(/\s+/g, ' ').trim();
   if (forRemove) title = title.replace(new RegExp(`${L}(?:всі|усі|все|подію|події|зустріч)${R}`, 'g'), ' ').trim();
 
-  return { title, module, dates, weekdays, repeat, interval, until, start, end, durMin, nextWeek, midnight, span, badDate, clipped };
+  return { title, module, dates, weekdays, repeat, interval, until, start, end, durMin, nextWeek, midnight, span, badDate, clipped, undated, times };
 }
 
 // ---------- з розібраного — події ----------
@@ -468,7 +489,7 @@ function clauses(text: string): string[] {
 }
 
 const DAY_RE = new RegExp(
-  `${L}(?:сьогодні|завтра|післязавтра|через\\s+\\S+\\s+дн\\S*|через тиждень|будні\\S*|вихідн\\S*|понеділ\\S*|вівтор\\S*|середу|середи|середа|середах|четвер\\S*|пʼ?ятниц\\S*|субот\\S*|неділ\\S*|пн|вт|ср|чт|пт|сб|нд|\\d{1,2}[./]\\d{1,2}|\\d{1,2}\\s+${MONTH_RE}|наступного тижня)${R}`,
+  `${L}(?:сьогодні|завтра|післязавтра|через\\s+\\S+\\s+дн\\S*|через тиждень|будні\\S*|вихідн\\S*|понеділ\\S*|вівтор\\S*|середу|середи|середа|середах|четвер\\S*|пʼ?ятниц\\S*|субот\\S*|неділ\\S*|пн|вт|ср|чт|пт|сб|нд|\\d{1,2}[./]\\d{1,2}|\\d{1,2}\\s+${MONTH_RE}|\\d{1,2}(?:-?го)?\\s+числ[оа]|наступного тижня)${R}`,
 );
 const TIME_RE = new RegExp(`${L}(?:(?:о|об|з|із|від)\\s+\\d{1,2}|\\d{1,2}:\\d{2}|вранці|зранку|ввечері|увечері|вдень|опівдні|опівночі)${R}`);
 /** справа-дія: неозначена форма дієслова на початку («купити», «записатися») */
@@ -507,7 +528,8 @@ function splitWeak(group: string, forRemove: boolean, ctx: ParseCtx): { text: st
 
 const hasDay = (p: Parsed) => p.dates.length > 0 || p.weekdays.length > 0 || p.nextWeek;
 const inherit = (p: Parsed, from?: Parsed) => {
-  if (!from || hasDay(p) || !hasDay(from)) return;
+  // «N разів на тиждень» дні обирають самі — чужий день не переносимо
+  if (!from || hasDay(p) || !hasDay(from) || p.times) return;
   p.dates = [...from.dates];
   p.weekdays = [...from.weekdays];
   p.nextWeek = from.nextWeek;
@@ -600,6 +622,21 @@ function toPlan(p: Parsed, note: string | undefined, ctx: ParseCtx, original: st
   }
   // дні народження й річниці — щороку
   if (!p.repeat && /день народження|днюха|річниця/i.test(p.title) && !p.weekdays.length) p.repeat = 'yearly';
+  // «танці 3 рази на тиждень» без днів — заняття в «цього тижня», дні користувач обере сам (27.11)
+  if (p.times && !p.weekdays.length && !p.dates.length) {
+    const dur = p.durMin ?? (p.start && p.end ? toMinutes(p.end) - toMinutes(p.start) : 60);
+    const snap = ([30, 45, 60, 90] as const).reduce((a, b) => (Math.abs(b - dur) < Math.abs(a - dur) ? b : a));
+    return { kind: 'times', title: capitalize(p.title), module: 'hobby', n: Math.min(14, Math.max(1, p.times)), dur: snap };
+  }
+  if (p.times && p.weekdays.length && !p.repeat) p.repeat = 'weekly';
+  // «без дати» — справа-дія стає задачею без дня, решта — справою в «цього тижня» (27.11)
+  if (p.undated && !p.repeat && !hasDay(p)) {
+    const today0 = toISO(ctx.today);
+    const item: NewItem = { title: capitalize(p.title), module: p.module, date: today0, allDay: true, undated: true };
+    if (note) item.note = restoreCase(note, original);
+    if (VERB_RE.test(p.title.toLowerCase()) && p.module !== 'fop') return { kind: 'task', title: item.title, item };
+    return { kind: 'add', items: [item] };
+  }
   const items = buildItems(p, ctx);
   if (note) items.forEach((i) => (i.note = restoreCase(note, original)));
   const fromCell = !!(ctx.date && !hasDay(p));
@@ -647,8 +684,15 @@ function parseClause(raw: string, ctx: ParseCtx, original: string, lead?: Parsed
   return { plans, lead: leadOut };
 }
 
+/** «3 рази танці на тиждень» → «танці 3 рази на тиждень» (27.11) */
+const timesOrder = (s: string) =>
+  s.replace(
+    new RegExp(`${L}(\\d+|два|дві|три|чотири|пʼять|шість|сім)\\s+(раз(?:и|ів)?)\\s+((?:\\S+\\s+){0,2}?\\S+)\\s+на\\s+тиждень${R}`, 'g'),
+    '$3 $1 $2 на тиждень',
+  );
+
 export function parsePhrase(text: string, ctx: ParseCtx): Plan[] {
-  const whole = timeWords(normalize(text));
+  const whole = timesOrder(timeWords(normalize(text)));
   if (!whole) return [{ kind: 'unknown', reason: 'empty' }];
   const special = replyFor(whole, ctx);
   if (special) return [special];

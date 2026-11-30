@@ -1,6 +1,6 @@
 // Форма додавання з календаря у два кроки (23.11, макет погоджено в чаті).
 // Крок 1 — цей перелік поруч із клітинкою: що створити (страва, заняття, улюбленець, нагадування ФОП, вітання, задача,
-// інша подія) і внизу поле «швидке нагадування»: назва + Enter — одразу подія «інше» на час клітинки.
+// інша подія) і вгорі (28.11) поле «швидке нагадування»: назва + Enter — одразу подія «інше» на час клітинки.
 // Вибір пункту відкриває крок 2 — ItemDialog у режимі quick з цим типом (тип можна змінити капсулою вгорі).
 import { useEffect, useRef, useState } from 'react';
 import type { Anchor } from './EventView';
@@ -86,35 +86,7 @@ export function QuickPicker({ anchor, phone, draft, types, onPick, onQuickAdd, o
           </div>
         ) : (
         <>
-        <div className="quick-pick-list" role="menu" aria-label="Що створити">
-          {types.map((t) => {
-            const m = quickTypeMeta(t);
-            return (
-              <button type="button" role="menuitem" key={t} className="quick-pick-row" onClick={() => onPick(t)}>
-                <span className="qf-tile" style={{ background: m.bg, color: m.fg }}>
-                  <Icon d={m.icon} size={13} />
-                </span>
-                {m.label}
-              </button>
-            );
-          })}
-        </div>
-        <div className="quick-pick-sep" />
-        {stickers && onStickers && (
-          <button type="button" className="quick-pick-row" onClick={() => setStickerMode(true)}>
-            <span className="qf-tile fill">
-              <Icon d={ICONS.sticker} size={12} />
-            </span>
-            стікер
-            {stickers.length > 0 && (
-              <span className="quick-pick-chosen" aria-hidden="true">
-                {stickers.map((id, i) => (
-                  <Sticker key={id} id={id} size={24} i={i} />
-                ))}
-              </span>
-            )}
-          </button>
-        )}
+        {/* 28.11, правка власниці: «швидке нагадування» — угорі, над типами */}
         <div className={'quick-pick-fast' + (title ? ' on' : '')} onClick={() => inputRef.current?.focus()}>
           <span className="qf-tile fill">
             <Icon d={ICONS.plus} size={12} />
@@ -136,6 +108,36 @@ export function QuickPicker({ anchor, phone, draft, types, onPick, onQuickAdd, o
           />
         </div>
         {title.trim() && <p className="quick-pick-hint">Enter — додати {draft.allDay || !draft.start ? 'на весь день' : `на ${draft.start}`}</p>}
+        <div className="quick-pick-sep" />
+        <div className="quick-pick-list" role="menu" aria-label="Що створити">
+          {types.map((t) => {
+            const m = quickTypeMeta(t);
+            return (
+              <button type="button" role="menuitem" key={t} className="quick-pick-row" onClick={() => onPick(t)}>
+                <span className="qf-tile" style={{ background: m.bg, color: m.fg }}>
+                  <Icon d={m.icon} size={13} />
+                </span>
+                {m.label}
+              </button>
+            );
+          })}
+        </div>
+        {stickers && onStickers && <div className="quick-pick-sep" />}
+        {stickers && onStickers && (
+          <button type="button" className="quick-pick-row" onClick={() => setStickerMode(true)}>
+            <span className="qf-tile fill">
+              <Icon d={ICONS.sticker} size={12} />
+            </span>
+            стікер
+            {stickers.length > 0 && (
+              <span className="quick-pick-chosen" aria-hidden="true">
+                {stickers.map((id, i) => (
+                  <Sticker key={id} id={id} size={24} i={i} />
+                ))}
+              </span>
+            )}
+          </button>
+        )}
         </>
         )}
       </div>

@@ -1,7 +1,7 @@
 import type { CalendarItem } from '../types';
 import { toMinutes } from './dates';
 
-export const HOUR_PX = 56;
+export const HOUR_PX = 48; // 28.11 (правка власниці): година на 8 менша — було 56
 export const MIN_EVENT_MIN = 30;
 
 export interface Group {
@@ -16,8 +16,8 @@ export const GROUPS: Group[] = [
   { id: 'night-early', name: 'ніч', from: 0, to: 6, night: true },
   { id: 'morning', name: 'ранок', from: 6, to: 12 },
   { id: 'day', name: 'день', from: 12, to: 18 },
-  { id: 'evening', name: 'вечір', from: 18, to: 22 },
-  { id: 'night-late', name: 'ніч', from: 22, to: 24, night: true },
+  // 28.11 (правка власниці): вечір — до 24:00 (було 18–22, а 22–24 була прихована «ніч»)
+  { id: 'evening', name: 'вечір', from: 18, to: 24 },
 ];
 
 export function visibleGroups(showNight: boolean): Group[] {
@@ -37,13 +37,14 @@ export function isNight(item: CalendarItem): boolean {
 export const pad2 = (n: number) => String(n).padStart(2, '0');
 
 /** Подія на весь період «ранок / день / вечір» (26.11): страва з позначкою `#period` або будь-яка інша подія
- *  рівно від початку до кінця групи (06:00–12:00, 12:00–18:00, 18:00–22:00). Події Google — ні.
+ *  рівно від початку до кінця групи (06:00–12:00, 12:00–18:00, 18:00–24:00; кінець вечора зберігається як 23:59). Події Google — ні.
  *  У тижні лежить карткою на всю висоту періоду під іншими подіями й не займає місця в розкладці. */
 export function periodOf(item: CalendarItem): Group | null {
   if (item.allDay || !item.start || !item.end || item.source === 'google') return null;
   const src = item.source ?? '';
   if (src.startsWith('dish:') && !src.endsWith('#period')) return null;
-  return GROUPS.find((g) => !g.night && item.start === `${pad2(g.from)}:00` && item.end === `${pad2(g.to)}:00`) ?? null;
+  const ends = (g: Group) => (g.to === 24 ? ['23:59', '24:00', '00:00'] : [`${pad2(g.to)}:00`]);
+  return GROUPS.find((g) => !g.night && item.start === `${pad2(g.from)}:00` && ends(g).includes(item.end!)) ?? null;
 }
 
 /** «страва / страви / страв» */
@@ -54,7 +55,7 @@ export function dishesWord(n: number): string {
   if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'страви';
   return 'страв';
 }
-export const groupRange = (g: Group) => `${pad2(g.from)}:00–${pad2(g.to % 24)}:00`;
+export const groupRange = (g: Group) => `${pad2(g.from)}:00–${pad2(g.to)}:00`;
 
 export interface Placed {
   item: CalendarItem;

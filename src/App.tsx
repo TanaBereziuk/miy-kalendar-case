@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
+  HOBBY_FREE,
   MODULES,
   MODULE_ORDER,
   type CalendarItem,
@@ -25,14 +26,16 @@ import { useAuth, signOut } from "./lib/auth";
 import { useMedia } from "./lib/useMedia";
 import { WeekView } from "./components/WeekView";
 import { TodayView } from "./components/TodayView";
+import { WeekSummary, weekSummary } from "./components/WeekSummary";
 import { ItemDialog, type DialogState } from "./components/ItemDialog";
 import { QuickPicker } from "./components/QuickPicker";
 import { QuickOnboarding } from "./components/QuickOnboarding";
-import { QUICK_TYPE_ORDER, type QuickType } from "./components/QuickAdd";
+import { QUICK_TYPE_ORDER, typeModule, type QuickType } from "./components/QuickAdd";
 import { EventView, type Anchor } from "./components/EventView";
 import { GROUPS, HOUR_PX, periodOf } from "./lib/layout";
 import { ICONS, Icon } from "./components/Icon";
 import { useProfile } from "./lib/profile";
+import { lsGet, lsSet } from "./lib/ls";
 import { expandForDays } from "./lib/repeat";
 import { deleteOccurrence, editOccurrence, splitOccurrenceId, toNew, type Scope, type SeriesOps } from "./lib/series";
 import { Onboarding } from "./onboarding/Onboarding";
@@ -54,7 +57,9 @@ import { FoodPanel, FoodHeadActions } from "./food/FoodPanel";
 import { DishDialog, DishPanelForm, EditButton } from "./food/DishDialog";
 import { DeleteButton } from "./components/DeleteButton";
 import { AssistantPanel } from "./assistant/AssistantPanel";
-import { MonthPicker } from "./components/MonthPicker";
+import { StatsPanel } from "./components/StatsPanel";
+import { isVisitable } from "./components/VisitCheck";
+import { MonthGrid, MonthPicker } from "./components/MonthPicker";
 import { SEARCH_ICON, SearchPanel } from "./components/SearchPanel";
 import { occursOn } from "./lib/repeat";
 import { isGoogle, useGoogleLayer } from "./lib/google";
@@ -63,9 +68,11 @@ import { useAssistant } from "./assistant/useAssistant";
 import { isVisibleTask, toNewTask, useTasks } from "./lib/tasks";
 import { Checklist, TaskList } from "./components/Tasks";
 import { HistoryList, LeftPanel, PanelHead, ReminderList, TodayList, type LeftTab } from "./components/LeftPanel";
-import { canBeDone, doneKey, nextAfter, todayEvents, todayTasks } from "./lib/today";
+import { canBeDone, doneKey, todayEvents, todayTasks } from "./lib/today";
 import { useLeaving } from "./lib/useLeaving";
-import type { DoneEntry } from "./onboarding/answers";
+import type { DoneEntry, Goal } from "./onboarding/answers";
+import { GoalsPanel } from "./components/GoalsPanel";
+import { goalDayKey, goalEvent, goalPlan, goalScore, goalsYear, goalModule, normName, type GoalDraft } from "./lib/goals";
 
 /** Заняття «N разів на тиждень», які ще треба поставити на цьому тижні */
 export interface PendingAct {
@@ -73,11 +80,20 @@ export interface PendingAct {
   done: number;
   total: number;
   dur: number;
+  /** «хобі» (28.11) — свій колір, події з позначкою HOBBY_FREE */
+  free?: boolean;
+  /** ціль (29.11): модуль події ('other' — «інше»; без поля — хобі) і свій підпис («ще 1 у січні») */
+  module?: ModuleId;
+  left?: string;
 }
 
 const NIGHT_KEY = "miy-kalendar:show-night";
 const COLLAPSED_KEY = "miy-kalendar:collapsed-groups";
-type SidePanel = "chat" | "food" | "tasks" | null;
+/** 28.11: з 18:00 «ранок» і «день» згортаються самі; дата останнього такого згортання */
+const EVENING_KEY = "miy-kalendar:evening-collapsed";
+const EVENING_FROM = 18;
+const EVENING_COLLAPSE = ["morning", "day"];
+type SidePanel = "chat" | "food" | "tasks" | "stats" | "goals" | null;
 const SIDE_KEY = "miy-kalendar:side-panel";
 const LEFT_KEY = "miy-kalendar:left-panel";
 // старі ключі (до 12:19) — лише щоб відкрити ту саму панель, що й раніше
@@ -86,7 +102,7 @@ const ASST_KEY = "miy-kalendar:assistant-collapsed";
 
 function readSet(key: string): Set<string> {
   try {
-    return new Set(JSON.parse(localStorage.getItem(key) ?? "[]"));
+    return new Set(JSON.parse(lsGet(key) ?? "[]"));
   } catch {
     return new Set();
   }
@@ -132,11 +148,42 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
   const isPhone = useMedia("(max-width: 760px)");
   const [day, setDay] = useState(() => new Date());
   const [showNight, setShowNightState] = useState(
-    () => localStorage.getItem(NIGHT_KEY) === "1",
+    () => lsGet(NIGHT_KEY) === "1",
   );
-  const [collapsed, setCollapsed] = useState<Set<string>>(() =>
-    readSet(COLLAPSED_KEY),
-  );
+  // Ввечері (28.11, правка власниці): відкрили застосунок після 18:00 — «ранок» і «день» згортаються самі.
+  // Таке згортання не запамʼятовується (у localStorage лише те, що згорнули самі), тож уранці групи знову відкриті.
+  const autoCollapsed = useRef<Set<string>>(new Set());
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => {
+    const set = readSet(COLLAPSED_KEY);
+    if (new Date().getHours() >= EVENING_FROM) {
+      for (const id of EVENING_COLLAPSE) if (!set.has(id)) { set.add(id); autoCollapsed.current.add(id); }
+      lsSet(EVENING_KEY, new Date().toDateString());
+    }
+    return set;
+  });
+  // Застосунок не перезавантажували (вкладка чи PWA на телефоні лишились відкриті): повернулись увечері — згорнути
+  // (раз за вечір, щоб не згортати знову те, що розгорнули самі); повернулись уранці — розгорнути згорнуте ввечері.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      const now = new Date();
+      if (now.getHours() >= EVENING_FROM) {
+        if (lsGet(EVENING_KEY) === now.toDateString()) return;
+        lsSet(EVENING_KEY, now.toDateString());
+        setCollapsed((prev) => {
+          const next = new Set(prev);
+          for (const id of EVENING_COLLAPSE) if (!next.has(id)) { next.add(id); autoCollapsed.current.add(id); }
+          return next;
+        });
+      } else if (autoCollapsed.current.size) {
+        const auto = autoCollapsed.current;
+        autoCollapsed.current = new Set();
+        setCollapsed((prev) => new Set([...prev].filter((id) => !auto.has(id))));
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
   const [dialog, setDialog] = useState<DialogState | null>(null);
   // Харчування (14.11)
   const [dishDlg, setDishDlg] = useState<{
@@ -151,12 +198,12 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
   // Бічне меню (16.11, 12:19) — як у Google Календарі: праворуч вузька смуга з іконками «Асистент» і «Страви»;
   // натискання відкриває панель поруч, повторне — закриває. Відкрита панель запамʼятовується.
   const [side, setSideState] = useState<SidePanel>(() => {
-    const v = localStorage.getItem(SIDE_KEY);
-    if (v === "chat" || v === "food") return v;
+    const v = lsGet(SIDE_KEY);
+    if (v === "chat" || v === "food" || v === "stats" || v === "goals") return v;
     if (v === "tasks") return null;
-    if (v === "none" || localStorage.getItem(ASST_KEY) === "1") return null;
-    if (localStorage.getItem(ASST_KEY) === "0")
-      return localStorage.getItem(ASST_TAB_KEY) === "food" ? "food" : "chat";
+    if (v === "none" || lsGet(ASST_KEY) === "1") return null;
+    if (lsGet(ASST_KEY) === "0")
+      return lsGet(ASST_TAB_KEY) === "food" ? "food" : "chat";
     return window.innerWidth < 1200 ? null : "chat";
   });
   const [asstFocus, setAsstFocus] = useState(0);
@@ -164,30 +211,34 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
   const [asstPhoneOpen, setAsstPhoneOpen] = useState(false);
   // телефон: задачі (етап 1, 18.11) — кнопкою поруч з асистентом, вікном знизу
   const [tasksPhoneOpen, setTasksPhoneOpen] = useState(false);
+  // Цілі (29.11): на ноутбуці — картка правого меню, на телефоні — вікно знизу; startKey відкриває крок 1
+  const [goalsPhoneOpen, setGoalsPhoneOpen] = useState(false);
+  const [goalsStart, setGoalsStart] = useState(0);
   // Ліва панель (етап 2, 21.11; 25.11 — «задачі» з нагадуваннями вгорі і «історія»); стан — localStorage
   // ('tasks' | 'history' | 'none'; збережене раніше 'today' стає 'tasks')
   const [left, setLeftState] = useState<LeftTab | null>(() => {
-    const v = localStorage.getItem(LEFT_KEY);
+    const v = lsGet(LEFT_KEY);
     return v === "history" ? "history" : v === "none" ? null : "tasks";
   });
   const [leftLast, setLeftLast] = useState<LeftTab>(() => left ?? "tasks");
   const setLeft = (v: LeftTab | null) => {
     setLeftState(v);
     if (v) setLeftLast(v);
-    localStorage.setItem(LEFT_KEY, v ?? "none");
+    lsSet(LEFT_KEY, v ?? "none");
   };
   const [phoneTab, setPhoneTab] = useState<"tasks" | "history">("tasks");
-  const [phoneTodayOpen, setPhoneTodayOpen] = useState(() => localStorage.getItem(LEFT_KEY + ":phone") !== "closed");
+  const [phoneTodayOpen, setPhoneTodayOpen] = useState(() => lsGet(LEFT_KEY + ":phone") !== "closed");
   const setSide = (v: SidePanel) => {
     setSideState(v);
-    localStorage.setItem(SIDE_KEY, v ?? "none");
+    lsSet(SIDE_KEY, v ?? "none");
     if (v === "chat") setAsstFocus((n) => n + 1);
   };
   const toggleSide = (v: Exclude<SidePanel, null>) =>
     setSide(side === v ? null : v);
-  // Шапка календаря — на всю ширину; бічне меню й панель починаються на рівні сітки тижня, під шапкою (12:25).
+  // Шапка календаря — на всю ширину; бічне меню й панель починаються на рівні сітки тижня, за 48 під шапкою (12:25; 27.11 — 48 замість 16).
   // Їхня верхня межа (--side-top) іде за низом шапки, поки сторінку прокручують, і зупиняється біля верху екрана.
   const headRef = useRef<HTMLElement>(null);
+  const wsumRef = useRef(false);
   useLayoutEffect(() => {
     if (isPhone) return;
     let raf = 0;
@@ -197,7 +248,8 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
       if (!el) return;
       const top = Math.max(
         16,
-        Math.round(el.getBoundingClientRect().bottom + 16),
+        // 28.11, ніч: і зведення, і календар без зведення — за 24 під лінією (лінія — за 16 під шапкою), тож відступ однаковий
+        Math.round(el.getBoundingClientRect().bottom + 37),
       );
       document.documentElement.style.setProperty("--side-top", top + "px");
     };
@@ -231,14 +283,15 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
 
   const setShowNight = (v: boolean) => {
     setShowNightState(v);
-    localStorage.setItem(NIGHT_KEY, v ? "1" : "0");
+    lsSet(NIGHT_KEY, v ? "1" : "0");
   };
   const toggleGroup = (id: string) => {
     setCollapsed((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
-      localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]));
+      autoCollapsed.current.delete(id); // групу перемкнули самі — далі це звичайний вибір
+      lsSet(COLLAPSED_KEY, JSON.stringify([...next].filter((x) => !autoCollapsed.current.has(x))));
       return next;
     });
   };
@@ -292,10 +345,21 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
       const draft: Partial<NewItem> = start
         ? { date, allDay: false, start, end: fromMinutes(toMinutes(start) + dur), ...rest }
         : { date, allDay: true, ...rest };
-      setDialog({ draft: { ...draft, module: rest.module ?? "other" }, quick: { draft, type: rest.module ?? "other", panel: true } });
+      // «хобі» (28.11): заняття з позначкою HOBBY_FREE відкривається типом «хобі»
+      const qtype: QuickType = rest.module === "hobby" && rest.source === HOBBY_FREE ? "hobbyFree" : rest.module ?? "other";
+      setDialog({ draft: { ...draft, module: rest.module ?? "other" }, quick: { draft, type: qtype, panel: true } });
     },
     [],
   );
+  // 28.11 (правка власниці): «+» у шапці (і клавіші C / N, «+» на телефоні) спершу відкриває той самий перелік
+  // «що створити», що й клік по клітинці, — під кнопкою «+», вирівняний по її лівому краю; обраний тип — бічна панель
+  const createPick = useCallback((date: string, start: string) => {
+    const draft: Partial<NewItem> = { date, allDay: false, start, end: fromMinutes(toMinutes(start) + 60) };
+    const b = document.querySelector(".top [aria-label='Додати подію']")?.getBoundingClientRect();
+    // usePopoverPos ставить вікно праворуч від anchor.right або ліворуч від anchor.left — тож «праворуч» = від лівого краю кнопки
+    const anchor = b ? { left: b.right + 8, right: b.left - 8, top: b.bottom + 8, bottom: b.bottom + 8 } : undefined;
+    setDialog({ draft: { ...draft, module: "other" }, quick: { draft, panel: true, anchor } });
+  }, []);
   const close = useCallback(() => setDialog(null), []);
   const hideCell = useCallback((v: boolean) => setDialog((d) => (d && !!d.hideCell !== v ? { ...d, hideCell: v } : d)), []);
 
@@ -307,8 +371,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
         date: quickDraft.date,
         start: quickDraft.allDay ? undefined : quickDraft.start,
         end: quickDraft.allDay ? undefined : quickDraft.end,
-        // «інша подія» — чорна, тож виділення лишається сірим
-        module: dialog?.draft?.module === "other" ? undefined : dialog?.draft?.module,
+        // 28.11 (правка власниці): виділення однакове для всіх типів — сіре з обводкою, без кольору модуля
       }
     : null;
   /** end — якщо діапазон протягнули мишею (18.11) */
@@ -325,7 +388,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
       d?.quick
         ? {
             ...d,
-            draft: { ...d.draft, module: t === "task" || t === "bday" ? "other" : t, title: title ?? d.draft?.title },
+            draft: { ...d.draft, module: typeModule(t), title: title ?? d.draft?.title },
             quick: { ...d.quick, type: t },
             hideCell: t === "task",
           }
@@ -434,7 +497,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
       case "KeyC":
       case "KeyN":
         e.preventDefault();
-        return create(toISO(isPhone ? day : thisWeek ? new Date() : monday), "09:00");
+        return createPick(toISO(isPhone ? day : thisWeek ? new Date() : monday), "09:00");
       case "KeyT":
         return setDay(new Date());
       case "ArrowLeft":
@@ -465,7 +528,8 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
   const quickOnb: ModKey | null =
     answers && dialog?.quick && !dialog.quick.onbDone && (qt === "food" || qt === "fop" || qt === "hobby" || qt === "pet") && answers.skipped[qt] ? qt : null;
   // Що можна створити з клітинки (23.11): увімкнені модулі, «вітання», «задача» (якщо є таблиця задач) і «інша подія»
-  const quickTypes = QUICK_TYPE_ORDER.filter((t) => (t === "bday" || t === "other" ? true : t === "task" ? tasksOn : enabled(t)));
+  // 28.11: «інше» в переліках немає (лише швидке нагадування); «хобі» — завжди, як колись «інша подія»
+  const quickTypes = QUICK_TYPE_ORDER.filter((t) => (t === "other" ? false : t === "bday" || t === "hobbyFree" ? true : t === "task" ? tasksOn : enabled(t)));
 
   // Справи без дати (етап 1, 18.11) лежать у «цього тижня», а не в сітці, пошуку й міні-календарі
   const datedItems = useMemo(() => items.filter((i) => !i.undated), [items]);
@@ -512,7 +576,16 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
       : side;
 
   // Анімація закриття (23.11): праве меню й вікно події ще 0.2 с лишаються на екрані з позначкою «закривається»
-  const [sideContent, sideClosing] = useLeaving(sideShown);
+  // 27.11: праве меню — 0.28 с, разом із календарем, що розширюється (див. кінець styles.css)
+  const [sideContent, sideClosing] = useLeaving(sideShown, 280);
+  // 27.11: перемикання розділу у вже відкритій панелі (асистент → страви…) — лише проявлення, без виїзду.
+  // Позначка тримається, доки панель відкрита; відкриття з закритого стану — знову виїзд разом із календарем.
+  const prevSide = useRef<SidePanel>(sideShown);
+  const sideSwitched = useRef(false);
+  if (prevSide.current !== sideShown) {
+    sideSwitched.current = !!(sideShown && prevSide.current);
+    prevSide.current = sideShown;
+  }
   const [dlg, dlgClosing] = useLeaving(dialog);
 
   // Картка страви з бічної панелі «страви» відкривається всередині панелі поверх бібліотеки
@@ -665,8 +738,28 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
         : [],
     [answers],
   );
+  /** Заняття «N разів на тиждень» (у налаштуваннях хобі; чип у «цього тижня», дні обирають самі).
+   *  Повертає функцію «Скасувати», 'same' — таке вже є, undefined — налаштувань ще немає (27.11, асистент). */
+  const saveHobbyN = (a: { name: string; n: number; dur: 30 | 45 | 60 | 90; free?: boolean }): (() => void) | "same" | undefined => {
+    if (!answers) return undefined;
+    const prev = answers;
+    const acts = answers.hobby.acts;
+    const same = acts.find((x) => x.name.trim().toLowerCase() === a.name.trim().toLowerCase());
+    if (same && same.mode === "n" && same.n === a.n && prev.modules.hobby && !prev.skipped.hobby) return "same";
+    const next = same
+      ? acts.map((x) => (x === same ? { ...x, mode: "n" as const, n: a.n, dur: a.dur, free: a.free || x.free } : x))
+      : [
+          ...acts,
+          { id: `h${Date.now().toString(36)}`, name: a.name, icon: a.free ? "pen" : "dumb", mode: "n" as const, days: [0, 0, 0, 0, 0, 0, 0], time: "18:00", n: a.n, dur: a.dur, ...(a.free ? { free: true } : {}) },
+        ];
+    void profile.save(
+      { ...answers, modules: { ...answers.modules, hobby: true }, skipped: { ...answers.skipped, hobby: false }, hobby: { acts: next } },
+      false,
+    );
+    return () => void profile.save(prev, false);
+  };
   const assistant = useAssistant(
-    { items, add, update, remove, addTask: tasksOn ? addTask : undefined, removeTask },
+    { items, add, update, remove, addTask: tasksOn ? addTask : undefined, removeTask, addTimesPerWeek: saveHobbyN },
     { dishes, petNames },
   );
   const visibleDays = new Set(isPhone ? [toISO(day)] : days.map(toISO));
@@ -684,6 +777,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
         name: a.name.trim(),
         total: a.n,
         dur: a.dur,
+        free: !!a.free,
         done: weekItems.filter(
           (i) =>
             i.module === "hobby" &&
@@ -692,12 +786,29 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
       }))
       .filter((p) => p.done < p.total);
   }, [answers, weekItems]);
+  // Цілі (29.11): без днів — чипи в «цього тижня» поруч із заняттями «N разів на тиждень»;
+  // тиждень — скільки ще на показаному тижні, місяць — у місяці, рік — рівномірно до кінця місяця
+  const goals: Goal[] = answers?.goals ?? [];
+  const goalRef = thisWeek ? new Date() : monday;
+  const goalPending: PendingAct[] = useMemo(() => {
+    const have = new Set(pending.map((p) => normName(p.name)));
+    return goals
+      .filter((g) => !g.days?.length && !have.has(normName(g.name)) && enabled(goalModule(g.kind)))
+      .map((g) => {
+        const plan = goalPlan(g, datedItems, goalRef);
+        return { name: g.name, total: plan.total, done: plan.done, dur: 60, free: g.kind === "hobby", module: goalModule(g.kind), left: plan.label };
+      })
+      .filter((p) => p.done < p.total);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goals, pending, datedItems, toISO(goalRef)]);
+  const allPending = useMemo(() => [...pending, ...goalPending], [pending, goalPending]);
 
   const planAct = (p: PendingAct) =>
     create(toISO(isPhone ? day : thisWeek ? new Date() : monday), "18:00", {
       title: p.name,
-      module: "hobby",
+      module: p.module ?? "hobby",
       dur: p.dur,
+      source: p.free ? HOBBY_FREE : undefined,
     });
 
   // ---------- Етап 1 (18.11): справи без дати й задачі ----------
@@ -716,11 +827,12 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
   const openUndated = (it: CalendarItem) =>
     setDialog({ item: it, schedule: true, draft: { date: planDay, allDay: false, start: "09:00", end: "10:00" } });
   const dropAct = (name: string, date: string, start: string) => {
-    const a = pending.find((p) => p.name === name);
+    const a = allPending.find((p) => p.name === name);
     runTx("Заняття додано", (tx) =>
       void tx.add({
         title: name,
-        module: "hobby",
+        module: a?.module ?? "hobby",
+        source: a?.free ? HOBBY_FREE : undefined,
         date,
         allDay: false,
         start,
@@ -798,13 +910,99 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
       setSnack(null);
     });
   };
-  const unmarkDone = (key: string) => {
+  // Статистика звичок (27.11): відмітка заняття — той самий settings.done (module 'hobby'); в історію не йде
+  const markHabit = (occ: CalendarItem[]) => {
+    if (!answers) return;
+    const have = new Set(doneList.map((d) => d.key));
+    const add: DoneEntry[] = occ
+      .filter((o) => !have.has(doneKey(o)))
+      .map((o) => ({ key: doneKey(o), title: o.title, module: "hobby", date: o.date, at: new Date().toISOString() }));
+    if (!add.length) return;
     const prev = doneList;
-    saveDone(prev.filter((d) => d.key !== key));
-    showSnack("Позначку знято", () => {
+    saveDone([...add, ...prev]);
+    showSnack("Відмічено", () => {
       saveDone(prev);
       setSnack(null);
     });
+  };
+  // Статистика (30.11): ціль відмічено в день, коли її не було в календарі — запис goal:<назва>@<дата> у settings.done
+  const markGoalDay = (name: string, date: string) => {
+    if (!answers) return;
+    const key = goalDayKey(name, date);
+    if (doneList.some((d) => d.key === key)) return;
+    const prev = doneList;
+    saveDone([{ key, title: name.trim(), module: "hobby", date, at: new Date().toISOString() }, ...prev]);
+    showSnack("Відмічено", () => {
+      saveDone(prev);
+      setSnack(null);
+    });
+  };
+  const unmarkHabit = (keys: string[]) => {
+    const prev = doneList;
+    const set = new Set(keys);
+    saveDone(prev.filter((d) => !set.has(d.key)));
+    showSnack("Відмітку знято", () => {
+      saveDone(prev);
+      setSnack(null);
+    });
+  };
+  // Відвідування занять (28.11, ніч): коло на картці спорту й хобі, рядку на телефоні й у короткому перегляді —
+  // та сама відмітка, що й у статистиці (settings.done, module 'hobby'), з «Скасувати»
+  const doneKeys = new Set(doneList.map((d) => d.key));
+  const visitHabit = (occ: CalendarItem, isDone: boolean) => (isDone ? unmarkHabit([doneKey(occ)]) : markHabit([occ]));
+  // Зведення тижня (28.11, вечір): «×» ховає його до кінця показаного тижня — settings.wsumClosed (понеділки, останні 8)
+  const wsumWeek = toISO(days[0]);
+  const wsumClosed: string[] = answers?.wsumClosed ?? [];
+  const wsumOn = !wsumClosed.includes(wsumWeek) && weekSummary(days, shownItems) !== null;
+  wsumRef.current = wsumOn && !isPhone; // для --side-top (див. вище)
+  // «Записати цілі на РРРР» у зведенні тижня (29.11): з 15 листопада до кінця січня, поки цілей немає
+  const goalsInvite = (() => {
+    const d = new Date();
+    return !goals.length && ((d.getMonth() === 10 && d.getDate() >= 15) || d.getMonth() === 11 || d.getMonth() === 0);
+  })();
+  const closeWsum = () => {
+    if (profile.state.status !== "ready") return;
+    const prev = profile.state.answers;
+    void profile.save({ ...prev, wsumClosed: [...wsumClosed.filter((w) => w !== wsumWeek), wsumWeek].slice(-8) }, false);
+    showSnack("Зведення закрито", () => {
+      void profile.save(prev, false);
+      setSnack(null);
+    });
+  };
+  // Цілі (29.11): settings.goals; ціль з днями — ще й повторювана подія в ці дні. «Скасувати» прибирає обидва.
+  const saveGoals = (drafts: GoalDraft[]) => {
+    if (profile.state.status !== "ready" || !drafts.length) return;
+    const prev = profile.state.answers;
+    const now = new Date().toISOString();
+    const made: Goal[] = drafts.map((d, i) => ({
+      id: `goal${Date.now().toString(36)}${i}`,
+      name: d.name.trim(),
+      n: d.n,
+      per: d.per,
+      kind: d.kind,
+      ...(d.days?.length ? { days: d.days, ...(d.time ? { time: d.time } : {}) } : {}),
+      createdAt: now,
+    }));
+    void profile.save({ ...prev, goals: [...(prev.goals ?? []), ...made] }, false);
+    const ids = made.map((g) => goalEvent(g)).filter((x): x is NewItem => !!x).map((ev) => add(ev));
+    showSnack(made.length === 1 ? "Ціль додано" : "Цілі додано", () => {
+      void profile.save(prev, false);
+      ids.forEach((id) => remove(id));
+      window.clearTimeout(snackTimer.current);
+      setSnack(null);
+    });
+  };
+  const openGoals = () => {
+    setGoalsStart((n) => n + 1);
+    if (isPhone) setGoalsPhoneOpen(true);
+    else setSide("goals");
+  };
+  const goalsPanelProps = {
+    goals,
+    year: goalsYear(),
+    score: (g: Goal) => goalScore(g, datedItems),
+    startKey: goalsStart,
+    onSave: saveGoals,
   };
   // Стікери днів (22.11): у профілі settings.stickers; порожній день прибирається з переліку
   const stickers: Record<string, string[]> = answers?.stickers ?? {};
@@ -850,7 +1048,32 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
       onDeleteTask={removeTaskU}
     />
   );
-  const historyList = <HistoryList done={doneList} />;
+  // місячний календар унизу лівої панелі згортається (27.11); стан — localStorage
+  const [leftCalClosed, setLeftCalClosed] = useState(() => {
+    try {
+      return lsGet("miy-kalendar:left-month") === "closed";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      lsSet("miy-kalendar:left-month", leftCalClosed ? "closed" : "open");
+    } catch {
+      /* без сховища — лише на цю сесію */
+    }
+  }, [leftCalClosed]);
+  const historyList = <HistoryList done={doneList.filter((d) => d.module !== "hobby")} />;
+  // крапки модулів під числами місяця (міні-календар і місячний календар у лівій панелі)
+  const monthMarks = (iso: string) => {
+    const d = fromISO(iso);
+    const mods = new Set<ModuleId>();
+    for (const it of datedItems) {
+      if (!enabled(it.module) || it.repeat?.freq === "daily") continue;
+      if (it.repeat ? occursOn(it, d) : it.date === iso) mods.add(it.module);
+    }
+    return [...mods];
+  };
   // 25.11: нагадування (ФОП, улюбленець — сьогодні й прострочене) вгорі списку задач
   const reminders = (
     <ReminderList events={todayEv} onDone={markDone} onMove={moveTodayEvent} onDelete={deleteTodayEvent} />
@@ -894,7 +1117,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
   return (
     <div
       className={
-        "app" + (isPhone ? "" : (sideShown ? " side-open" : " side-closed") + (left ? " left-open" : " left-closed"))
+        "app" + (wsumOn ? " wsum-on" : "") + (isPhone ? "" : (sideShown ? " side-open" : " side-closed") + (left ? " left-open" : " left-closed"))
       }
     >
       <header className="top" ref={headRef}>
@@ -918,7 +1141,6 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
               <span className="badge demo-badge">демо</span>
             </span>
           )}
-          {!isPhone && thisWeek && <span className="badge">цей тиждень</span>}
           {/* демоверсія: нагадування, що зміни не зберігаються */}
           {!isPhone && (
             <span className="badge demo-badge" title="Після перезавантаження сторінки тиждень повертається до прикладу">
@@ -933,7 +1155,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
             className="btn primary icon-only"
             aria-label="Додати подію"
             onClick={() =>
-              create(toISO(thisWeek ? new Date() : monday), "09:00")
+              createPick(toISO(thisWeek ? new Date() : monday), "09:00")
             }
           >
             <Icon d={ICONS.plus} />
@@ -1023,7 +1245,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
         </details>
       </header>
 
-      {(rejected || dishRejected || taskRejected) && (
+      {(rejected || dishRejected || taskRejected || profile.rejected) && (
         <div className="notice warn" role="alert">
           Не вдалося зберегти одну зі змін: база її не прийняла. Перевірте
           останню подію чи страву й спробуйте ще раз.{" "}
@@ -1034,13 +1256,14 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
               dismissRejected();
               dismissDishRejected();
               dismissTaskRejected();
+              profile.dismissRejected();
             }}
           >
             Закрити
           </button>
         </div>
       )}
-      {(sync === "offline" || dishSync === "offline" || taskSync === "offline") && (
+      {(sync === "offline" || dishSync === "offline" || taskSync === "offline" || profile.offline) && (
         <div className="notice" role="status">
           Немає зʼєднання. Зміни збережено на цьому пристрої — їх буде
           надіслано, щойно зʼявиться інтернет.{" "}
@@ -1051,6 +1274,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
               reload();
               reloadDishes();
               reloadTasks();
+              void profile.reload();
             }}
           >
             Надіслати зараз
@@ -1097,12 +1321,22 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
       )}
 
       <main>
+        {/* Зведення тижня між шапкою й календарем (28.11; вечір — три числа, «×» до кінця тижня) */}
+        {wsumOn && (
+          <WeekSummary
+            days={days}
+            items={shownItems}
+            onClose={closeWsum}
+            goalsYear={goalsInvite ? goalsYear() : undefined}
+            onGoals={openGoals}
+          />
+        )}
         {isPhone ? (
           <TodayView
             day={day}
             days={days}
             items={shownItems}
-            pending={pending}
+            pending={allPending}
             onPlan={planAct}
             undated={undatedList}
             onOpenUndated={openUndated}
@@ -1111,6 +1345,8 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
             onCreate={createQuick}
             selected={cellSel}
             onSwipe={(n) => shift(n)}
+            doneKeys={doneKeys}
+            onVisit={visitHabit}
             top={
               toISO(day) === todayISO && (todayEv.length > 0 || todayTk.length > 0) ? (
                 <section className="group-card ph-today">
@@ -1119,7 +1355,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
                     className="ph-today-head"
                     aria-expanded={phoneTodayOpen}
                     onClick={() => {
-                      localStorage.setItem(LEFT_KEY + ":phone", phoneTodayOpen ? "closed" : "open");
+                      lsSet(LEFT_KEY + ":phone", phoneTodayOpen ? "closed" : "open");
                       setPhoneTodayOpen(!phoneTodayOpen);
                     }}
                   >
@@ -1144,7 +1380,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
             onResizeItem={resizeItem}
             days={days}
             items={shownItems}
-            pending={pending}
+            pending={allPending}
             onPlan={planAct}
             undated={undatedList}
             onOpenUndated={openUndated}
@@ -1158,6 +1394,8 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
             selected={cellSel}
             stickers={stickers}
             onStickers={setDayStickers}
+            doneKeys={doneKeys}
+            onVisit={visitHabit}
           />
         )}
       </main>
@@ -1169,6 +1407,9 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
               <Icon d={ICONS.tasks} size={20} />
             </button>
           )}
+          <button type="button" className={"fab-asst fab-goals" + (tasksOn ? "" : " no-tasks")} aria-label="Цілі" onClick={() => setGoalsPhoneOpen(true)}>
+            <Icon d={ICONS.goals} size={20} />
+          </button>
           <button
             type="button"
             className="fab-asst"
@@ -1181,7 +1422,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
             type="button"
             className="fab btn primary icon-only"
             aria-label="Додати подію"
-            onClick={() => create(toISO(day), "09:00")}
+            onClick={() => createPick(toISO(day), "09:00")}
           >
             <Icon d={ICONS.plus} />
           </button>
@@ -1201,6 +1442,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
           }}
         />
       )}
+      {isPhone && goalsPhoneOpen && <GoalsPanel phone onClose={() => setGoalsPhoneOpen(false)} {...goalsPanelProps} />}
       {isPhone && tasksPhoneOpen && (
         <div className="overlay dish-overlay asst-overlay" onMouseDown={(e) => e.target === e.currentTarget && setTasksPhoneOpen(false)}>
           <div className="dialog dish-dialog assistant-dialog tasks-dialog" role="dialog" aria-labelledby="tasks-title">
@@ -1229,21 +1471,47 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
           onToggle={() => setLeft(left ? null : leftLast)}
           tasks={taskList}
           history={historyList}
+          month={
+            <MonthGrid
+              className="lp-cal"
+              day={day}
+              weekMode
+              marks={monthMarks}
+              onPick={setDay}
+              collapsed={leftCalClosed}
+              onToggle={() => setLeftCalClosed((v) => !v)}
+            />
+          }
         />
       )}
       {!isPhone && (
         // Бічне меню (16.11, 16:06): одна біла панель — згорнута це смуга з іконками, клік по іконці розширює її вліво
-        <div className={"side" + (sideContent ? " open" : "") + (sideClosing ? " closing" : "")}>
+        <div className={"side" + (sideContent ? " open" : "") + (sideClosing ? " closing" : "") + (sideSwitched.current ? " switched" : "")}>
           {sideContent === "tasks" && (
-            <div className="dialog dish-dialog assistant-dialog assistant-dock tasks-dialog" role="complementary" aria-labelledby="tasks-title">
+            <div key="tasks" className="dialog dish-dialog assistant-dialog assistant-dock tasks-dialog" role="complementary" aria-labelledby="tasks-title">
               <div className="dialog-head">
                 <h2 id="tasks-title" className="head-font">задачі</h2>
               </div>
               {taskList}
             </div>
           )}
-          {sideContent && sideContent !== "tasks" && (
+          {sideContent === "stats" && (
+            <StatsPanel
+              key="stats"
+              goals={goals}
+              items={datedItems}
+              done={doneList}
+              onMark={markHabit}
+              onMarkGoal={markGoalDay}
+              onUnmark={unmarkHabit}
+              onAdd={() => setSide("goals")}
+              onWrite={openGoals}
+            />
+          )}
+          {sideContent === "goals" && <GoalsPanel key="goals" {...goalsPanelProps} />}
+          {sideContent && sideContent !== "tasks" && sideContent !== "stats" && sideContent !== "goals" && (
             <AssistantPanel
+              key={sideContent}
               mode="dock"
               focusKey={asstFocus}
               tab={sideContent}
@@ -1310,6 +1578,17 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
             >
               <Icon d={ICONS.chat} size={20} />
             </button>
+            {/* 29.11 (правка власниці): порядок — асистент, цілі, страви, статистика */}
+            <button
+              type="button"
+              className={"rail-btn" + (sideShown === "goals" ? " on" : "")}
+              aria-label="Цілі"
+              title="Цілі"
+              aria-pressed={sideShown === "goals"}
+              onClick={() => toggleSide("goals")}
+            >
+              <Icon d={ICONS.goals} size={20} />
+            </button>
             {foodOn && (
               <button
                 type="button"
@@ -1322,6 +1601,17 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
                 <Icon d={MODULES.food.icon} size={20} />
               </button>
             )}
+            {/* 30.11: статистика привʼязана до цілей — іконка є завжди, як і «цілі» */}
+            <button
+              type="button"
+              className={"rail-btn" + (sideShown === "stats" ? " on" : "")}
+              aria-label="Статистика"
+              title="Статистика"
+              aria-pressed={sideShown === "stats"}
+              onClick={() => toggleSide("stats")}
+            >
+              <Icon d={ICONS.stats} size={20} />
+            </button>
           </nav>
         </div>
       )}
@@ -1344,9 +1634,31 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
           anchor={view.anchor}
           phone={isPhone}
           onClose={() => setView(null)}
+          // 28.11, ніч: «Зроблено» ФОП і улюбленця з короткого перегляду прибрано — позначка лише для спорту й хобі («відвідано»);
+          // нагадування ФОП і улюбленця в лівій панелі позначаються, як і раніше.
+          // Смуга з патерном — у всіх своїх подій, крім страв (правка власниці: страви лишаються як були — плитка й назва)
+          hero={!isGoogle(view.item) && view.item.module !== "food"}
+          visit={(() => {
+            // відвідування (28.11, ніч): сьогодні й у минулому; майбутні покази не відзначаються
+            const date = view.occ ?? view.item.date;
+            if (!isVisitable(view.item) || date > todayISO) return undefined;
+            const occ = { ...view.item, date, seriesId: view.item.repeat ? view.item.id : undefined };
+            const isDone = doneKeys.has(doneKey(occ));
+            return { done: isDone, onToggle: () => visitHabit(occ, isDone) };
+          })()}
           onEdit={() => {
             setDialog({ item: view.item, occ: view.occ });
             setView(null);
+          }}
+          // 29.11: страва з бібліотеки — компактна картка; «i» відкриває повну картку в бічній панелі «страви»
+          // (на телефоні — вікно знизу), сама панель і картка не змінюються
+          dish={isGoogle(view.item) ? undefined : dishes.find((d) => d.id === dishIdOf(view.item.source))}
+          onInfo={() => {
+            const d = dishes.find((x) => x.id === dishIdOf(view.item.source));
+            setView(null);
+            if (!d) return;
+            if (!isPhone && foodOn) setSide("food");
+            setDishDlg({ dish: d });
           }}
           onDelete={(scope) => {
             deleteWithUndo(view.item, view.occ, scope);
@@ -1366,31 +1678,6 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
                 }
               />
             ) : null}
-            {!isGoogle(view.item) && canBeDone(view.item) && (() => {
-              const date = view.occ ?? view.item.date;
-              const key = `${view.item.id}@${date}`;
-              const rec = doneList.find((d) => d.key === key);
-              const next = nextAfter(view.item, date);
-              const nextTxt = next ? `наступне — ${next.slice(8, 10)}.${next.slice(5, 7)}.${next.slice(0, 4)}` : "";
-              return (
-                <div className="ev-done">
-                  {rec ? (
-                    <>
-                      <span className="ev-done-note">зроблено{nextTxt ? " · " + nextTxt : ""}</span>
-                      <button type="button" className="text-add" onClick={() => unmarkDone(key)}>Зняти позначку</button>
-                    </>
-                  ) : (
-                    <>
-                      <button type="button" className="lp-done ev-done-btn" onClick={() => markDone({ ...view.item, date, seriesId: view.item.repeat ? view.item.id : undefined })}>
-                        <Icon d={ICONS.check} size={12} />
-                        Зроблено
-                      </button>
-                      {nextTxt && <span className="ev-done-note">{nextTxt}</span>}
-                    </>
-                  )}
-                </div>
-              );
-            })()}
             </>
           }
         />
@@ -1410,15 +1697,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
           day={day}
           phone={isPhone}
           weekMode={!isPhone}
-          marks={(iso) => {
-            const d = fromISO(iso);
-            const mods = new Set<ModuleId>();
-            for (const it of datedItems) {
-              if (!enabled(it.module) || it.repeat?.freq === "daily") continue;
-              if (it.repeat ? occursOn(it, d) : it.date === iso) mods.add(it.module);
-            }
-            return [...mods];
-          }}
+          marks={monthMarks}
           onPick={(d) => {
             setDay(d);
             setPickerOpen(false);
@@ -1484,7 +1763,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
           draft={dialog.quick.draft}
           types={quickTypes}
           onPick={(t) => setQuickType(t)}
-          stickers={isPhone ? undefined : stickers[cellKey(dialog.quick.draft)] ?? []}
+          stickers={isPhone || dialog.quick.panel ? undefined : stickers[cellKey(dialog.quick.draft)] ?? []}
           onStickers={(ids) => setDayStickers(cellKey(dialog.quick!.draft), ids)}
           onQuickAdd={(title) => {
             const d = dialog.quick!.draft;
@@ -1583,20 +1862,7 @@ function Calendar({ userId, email }: { userId: string; email: string }) {
             setDialog(null);
           }}
           onSaveHobbyN={(a) => {
-            if (answers) {
-              const acts = answers.hobby.acts;
-              const same = acts.find((x) => x.name.trim().toLowerCase() === a.name.toLowerCase());
-              const next = same
-                ? acts.map((x) => (x === same ? { ...x, mode: "n" as const, n: a.n, dur: a.dur } : x))
-                : [
-                    ...acts,
-                    { id: `h${Date.now().toString(36)}`, name: a.name, icon: "dumb", mode: "n" as const, days: [0, 0, 0, 0, 0, 0, 0], time: "18:00", n: a.n, dur: a.dur },
-                  ];
-              void profile.save(
-                { ...answers, modules: { ...answers.modules, hobby: true }, skipped: { ...answers.skipped, hobby: false }, hobby: { acts: next } },
-                false,
-              );
-            }
+            saveHobbyN(a);
             setDialog(null);
           }}
           onUpdateDish={(dish, d, item, date, start) => {

@@ -9,7 +9,7 @@ import { extractIngredients, splitIngredient } from './ingredients';
 const isUrl = (s: string) => /^https?:\/\/[^\s/]+\.[^\s]+/i.test(s.trim());
 const splitLines = (s?: string) => (s ? s.split(/\r?\n/).map((x) => x.trim()).filter(Boolean) : []);
 const CAMERA = 'M3 7h4l2-3h6l2 3h4v13H3zM8 10v7h8v-7z';
-const SEND = 'M12 3l8.5 8.5-2.5 2.5-4.25-4.25V21h-3.5V9.75L6 14l-2.5-2.5z';
+export const SEND = 'M12 3l8.5 8.5-2.5 2.5-4.25-4.25V21h-3.5V9.75L6 14l-2.5-2.5z';
 
 /** Список покупок (26.11): «покупки: назва», порожній рядок і інгредієнти рядками з «•» */
 export function shoppingText(name: string, items: string[]) {
@@ -24,8 +24,9 @@ export function shoppingText(name: string, items: string[]) {
 /** Куди надіслати (26.11, вечір — узагальнено): посилання «поділитися» кожного месенджера, без ботів і ключів.
  *  Telegram — увесь текст у параметрі url (з text на iPhone повідомлення іноді губиться);
  *  WhatsApp — wa.me відкриває застосунок або WhatsApp Web; Viber — лише застосунок (телефон або Viber на компʼютері). */
+export const telegramLink = (t: string) => `https://t.me/share/url?url=${encodeURIComponent(t)}`;
 const SHARE_TARGETS: { name: string; link: (t: string) => string }[] = [
-  { name: 'Telegram', link: (t) => `https://t.me/share/url?url=${encodeURIComponent(t)}` },
+  { name: 'Telegram', link: telegramLink },
   { name: 'Viber', link: (t) => `viber://forward?text=${encodeURIComponent(t)}` },
   { name: 'WhatsApp', link: (t) => `https://wa.me/?text=${encodeURIComponent(t)}` },
 ];

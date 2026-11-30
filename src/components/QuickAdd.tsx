@@ -4,7 +4,8 @@
 import { useLayoutEffect, useState, type RefObject } from 'react';
 import type { ModuleId } from '../types';
 import { DAYS_FULL, MONTHS_GEN, fromISO, weekdayIndex } from '../lib/dates';
-import { MODULES } from '../types';
+import { HOBBY_FREE, HOBBY_FREE_INFO, MODULES } from '../types';
+export { HOBBY_FREE };
 import { ICONS } from './Icon';
 import type { Anchor } from './EventView';
 
@@ -22,24 +23,34 @@ export interface CellSel {
 export const QUICK_LABELS: Record<ModuleId, string> = {
   food: 'страва',
   fop: 'нагадування ФОП',
-  hobby: 'заняття',
+  hobby: 'спорт',
   pet: 'улюбленець',
-  other: 'інша подія',
+  other: 'інше',
 };
 
 /**
  * Що можна створити з клітинки (23.11, форма у два кроки): спершу перелік типів, потім форма обраного типу.
  * «вітання» — день народження (подія «інше», щороку, на весь день, source 'bday'); «задача» — окремий список.
  */
-export type QuickType = ModuleId | 'task' | 'bday';
+export type QuickType = ModuleId | 'task' | 'bday' | 'hobbyFree';
+
+
+/** Модуль, у який зберігається тип: задача й вітання — «інше», «хобі» — хобі */
+export function typeModule(t: QuickType): ModuleId {
+  return t === 'task' || t === 'bday' ? 'other' : t === 'hobbyFree' ? 'hobby' : t;
+}
 
 /** Порядок у переліку першого кроку й у випадному списку типу */
-export const QUICK_TYPE_ORDER: QuickType[] = ['food', 'hobby', 'pet', 'fop', 'bday', 'task', 'other'];
+// 28.11 (правка власниці): страва, спорт, хобі, улюбленець, нагадування ФОП, вітання, задача; «інше» — лише
+// для швидкого нагадування й наявних подій (у переліках «що створити» його немає, у вікні «подія» — останнім)
+export const QUICK_TYPE_ORDER: QuickType[] = ['food', 'hobby', 'hobbyFree', 'pet', 'fop', 'bday', 'task', 'other'];
 
 /** Плитка типу: тло, колір іконки, іконка; «вітання» — сині кольори стікерів днів народження */
 export function quickTypeMeta(t: QuickType): { label: string; bg: string; fg: string; icon: string } {
-  if (t === 'task') return { label: 'задача', bg: '#e5e5ea', fg: '#1d1d1f', icon: ICONS.tasks };
-  if (t === 'bday') return { label: 'вітання', bg: '#1340b8', fg: '#fff8ec', icon: ICONS.gift };
+  if (t === 'task') return { label: 'задача', bg: '#e5e5ea', fg: '#2D3F35', icon: ICONS.tasks };
+  if (t === 'bday') return { label: 'вітання', bg: '#601A00', fg: '#FFA9A5', icon: ICONS.gift };
+  // хобі — кольори модуля хобі, іконка «малювання» з набору занять
+  if (t === 'hobbyFree') return { label: 'хобі', bg: HOBBY_FREE_INFO.color, fg: HOBBY_FREE_INFO.text, icon: HOBBY_FREE_INFO.icon };
   const m = MODULES[t];
   return { label: QUICK_LABELS[t], bg: m.color, fg: m.text, icon: m.icon };
 }

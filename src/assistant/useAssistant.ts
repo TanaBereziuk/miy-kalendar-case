@@ -4,7 +4,7 @@ import type { CalendarItem, ModuleId, NewItem, NewTask } from '../types';
 import { DAYS_SHORT, MONTHS_GEN, addDays, fromISO, toISO, weekdayIndex } from '../lib/dates';
 import { describeRepeat, occursOn } from '../lib/repeat';
 import { parsePhrase, type ParseCtx, type Plan, type RemoveQuery } from './parse';
-import { askAssistant, type AiTask } from './ai';
+import { NO_DATE, askAssistant, type AiTask } from './ai';
 
 export interface Shown {
   title: string;
@@ -20,6 +20,8 @@ interface Undo {
   added: string[];
   removed: CalendarItem[];
   updated: { id: string; before: NewItem }[];
+  /** інші зміни (заняття «N разів на тиждень» у налаштуваннях) — як їх скасувати */
+  fns?: (() => void)[];
 }
 
 export type Msg =
@@ -41,6 +43,8 @@ interface Store {
   /** задачі (етап 1, 18.11): «додай задачу …»; немає — асистент задач не додає */
   addTask?: (t: NewTask) => string;
   removeTask?: (id: string) => void;
+  /** заняття «N разів на тиждень» (27.11): чип у «цього тижня», дні користувач обирає сам */
+  addTimesPerWeek?: (a: { name: string; n: number; dur: 30 | 45 | 60 | 90 }) => (() => void) | 'same' | undefined;
 }
 
 /** «додай задачу …», «задача: …», «нова задача …» */
@@ -53,6 +57,7 @@ export function dayLabel(iso: string): string {
 }
 
 function when(i: NewItem): string {
+  if (i.undated) return 'без дати — у рядку «цього тижня»';
   const time = i.allDay ? 'весь день' : i.end ? `${i.start}–${i.end}` : i.start ?? '';
   if (!i.repeat) return `${dayLabel(i.date)} · ${time}`;
   return `${describeRepeat(i.repeat)} · ${time} · з ${dayLabel(i.date).split(', ')[1]}`;
@@ -109,13 +114,34 @@ const nowHM = () => {
 /** Та сама подія вже є: назва, день, час і повтор збігаються (26.11) — не додаємо вдруге. */
 const sameItem = (a: NewItem, b: NewItem) =>
   a.title.trim().toLowerCase() === b.title.trim().toLowerCase() &&
-  a.date === b.date &&
-  !!a.allDay === !!b.allDay &&
-  (a.allDay || a.start === b.start) &&
-  (a.repeat?.freq ?? '') === (b.repeat?.freq ?? '');
+  !!a.undated === !!b.undated &&
+  (!!a.undated ||
+    (a.date === b.date &&
+      !!a.allDay === !!b.allDay &&
+      (a.allDay || a.start === b.start) && (a.repeat?.freq ?? '') === (b.repeat?.freq ?? '')));
 
 /** «скасуй», «відміни останнє», «поверни як було» — кнопка «Скасувати» під останньою відповіддю (26.11) */
 const UNDO_RE = /^\s*(?:скасуй(?:те)?|скасувати|відміни(?:ть)?|відмінити|поверни(?:ть)? як було|верни як було)(?:\s+(?:це|останнє|останню зміну|що додано|щойно додане))?[\s.!]*$/i;
+
+const DAY_Q = /на\s+який\s+день|якого\s+дня|котрого\s+числа|на\s+яку\s+дату/i;
+const DAYS_Q = /як[іи]\s+дні|коли\s+(?:запланувати|поставити|буде)|в\s+які\s+дні|на\s+які\s+дні/i;
+const TIME_Q = /котру\s+годину|о\s+котрій|який\s+час|в\s+який\s+час/i;
+const TIME_OPTIONS = ['о 09:00', 'о 13:00', 'о 18:00', 'На весь день'];
+
+/** Питання моделі без кнопок (27.11): про день → «Сьогодні», «Завтра», «Без дати»; про дні тижня → «Без дати»; про час → три години й «На весь день». */
+function questionOptions(q: string): string[] {
+  if (TIME_Q.test(q)) return TIME_OPTIONS;
+  if (DAY_Q.test(q)) return ['Сьогодні', 'Завтра', NO_DATE];
+  if (DAYS_Q.test(q)) return [NO_DATE];
+  return [];
+}
+
+/** «1 раз», «3 рази», «5 разів» */
+const raz = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'раз' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'рази' : 'разів');
+
+/** «не знаю», «поки не знаю», «потім вирішу» — на питання про день це «Без дати» (27.11) */
+const NOT_KNOW_RE =
+  /^\s*(?:(?:я\s+)?(?:поки|ще|поки що)?\s*не\s+знаю|не\s+визначил\S*|(?:ще\s+)?не\s+вирішил\S*|не\s+впевнен\S*|без\s+поняття|хто\s+зна|х\.?\s?з\.?|потім|пізніше|згодом|вирішу\s+потім|потім\s+вирішу|сам[аи]?\s+оберу|оберу\s+сам[аи]?|не\s+важливо|будь-коли|коли\s+завгодно)[\s.!)]*$/i;
 
 let seq = 0;
 
@@ -143,6 +169,7 @@ export function useAssistant(store: Store, base: Omit<ParseCtx, 'today' | 'date'
   const undoMsg = (m: BotMsg) => {
     if (!m.undo || m.undone) return [] as string[];
     m.undo.tasks?.forEach((x) => store.removeTask?.(x));
+    m.undo.fns?.forEach((f) => f());
     m.undo.added.forEach((x) => store.remove(x));
     m.undo.removed.forEach((it) => store.add(strip(it), it.id));
     m.undo.updated.forEach((u) => store.update(u.id, u.before));
@@ -186,13 +213,14 @@ export function useAssistant(store: Store, base: Omit<ParseCtx, 'today' | 'date'
 
     const addItem = (it: NewItem) => {
       if (store.items.some((x) => !skip.has(x.id) && sameItem(it, x)) || addedNow.some((x) => sameItem(it, x))) {
-        dups.push(`«${it.title}», ${it.allDay ? dayLabel(it.date) : `${dayLabel(it.date)}, ${it.start}`}`);
+        dups.push(`«${it.title}», ${it.undated ? 'без дати' : it.allDay ? dayLabel(it.date) : `${dayLabel(it.date)}, ${it.start}`}`);
         return;
       }
       addedNow.push(it);
       undo.added.push(store.add(it));
       added.push({ title: it.title, module: it.module, when: when(it) });
-      reveal = reveal ?? it.date;
+      // справа без дати — у «цього тижня» поточного тижня, календар не перегортаємо
+      if (!it.undated) reveal = reveal ?? it.date;
     };
 
     for (const plan of plans) {
@@ -208,6 +236,17 @@ export function useAssistant(store: Store, base: Omit<ParseCtx, 'today' | 'date'
       if (plan.kind === 'task') {
         if (store.addTask) allTasks.push({ title: plan.title, due: plan.due });
         else addItem(plan.item);
+        continue;
+      }
+      if (plan.kind === 'times') {
+        // «танці 3 рази на тиждень» без днів — заняття в «цього тижня», дні користувач обере сам (27.11)
+        const r = store.addTimesPerWeek?.({ name: plan.title, n: plan.n, dur: plan.dur });
+        const freq = `${plan.n} ${raz(plan.n)} на тиждень`;
+        if (r === 'same') dups.push(`«${plan.title}», ${freq}`);
+        else if (r) {
+          (undo.fns ??= []).push(r);
+          added.push({ title: plan.title, module: 'hobby', when: `${freq} — у рядку «цього тижня», дні оберете самі` });
+        } else addItem({ title: plan.title, module: plan.module, date: toISO(new Date()), allDay: true, undated: true });
         continue;
       }
       if (plan.kind === 'list') {
@@ -334,7 +373,7 @@ export function useAssistant(store: Store, base: Omit<ParseCtx, 'today' | 'date'
     else if (unknown) lines.push('Частину фрази не вдалося розібрати.');
     if (ask) lines.push(ask.text);
 
-    const touched = undo.added.length + undo.removed.length + undo.updated.length + (undo.tasks?.length ?? 0) > 0;
+    const touched = undo.added.length + undo.removed.length + undo.updated.length + (undo.tasks?.length ?? 0) + (undo.fns?.length ?? 0) > 0;
     const bot: BotMsg = {
       id,
       role: 'bot',
@@ -388,10 +427,26 @@ export function useAssistant(store: Store, base: Omit<ParseCtx, 'today' | 'date'
 
       const today = toISO(new Date());
 
+      // «поки не знаю» у відповідь на питання з варіантом «Без дати» — це «Без дати» (27.11)
+      const prevBot = [...msgRef.current].reverse().find((m): m is BotMsg => m.role === 'bot' && !m.pending);
+      const unsure = NOT_KNOW_RE.test(trimmed);
+      // на питання про час — «На весь день» (день відомий, годину оберете самі)
+      // на питання про день — «Без дати», про час — «На весь день» (і коли питання було без кнопок)
+      const opts = prevBot?.options ?? [];
+      const sendText = !unsure
+        ? trimmed
+        : opts.includes(NO_DATE) || (prevBot && (DAY_Q.test(prevBot.text) || DAYS_Q.test(prevBot.text)))
+          ? NO_DATE
+          : opts.includes('На весь день') || (prevBot && TIME_Q.test(prevBot.text))
+            ? 'На весь день'
+            : trimmed;
+
       // 1) ШІ
-      const ai = await askAssistant(trimmed, { today, now: nowHM(), ...ctx, dishes: base.dishes, petNames: base.petNames, history });
+      const ai = await askAssistant(sendText, { today, now: nowHM(), ...ctx, dishes: base.dishes, petNames: base.petNames, history });
       if (!('error' in ai)) {
-        const asks = [...(ai.clarify ? [{ text: ai.clarify, options: ai.options }] : []), ...ai.asks];
+        // питання моделі про день без варіантів — додаємо варіанти, серед них «Без дати» (27.11)
+        const clarifyOptions = ai.clarify && !ai.options.length ? questionOptions(ai.clarify) : ai.options;
+        const asks = [...(ai.clarify ? [{ text: ai.clarify, options: clarifyOptions }] : []), ...ai.asks];
         // «ні, о 9» — виправлення щойно доданого: спершу скасувати попередню відповідь
         let skip = new Set<string>();
         let fixed = false;

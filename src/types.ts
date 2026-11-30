@@ -18,44 +18,54 @@ export const MODULES: Record<ModuleId, ModuleInfo> = {
   food: {
     id: 'food',
     name: 'Харчування',
-    color: '#A3C6A0',
-    text: '#1D1D1F',
-    dot: '#7AA876',
+    color: '#B2DD9E',
+    text: '#2D3F35',
+    dot: '#6FA35A',
     icon: 'M3 3h2v5h1V3h2v5h1V3h2v8H8v10H6V11H3zM15 3h4v18h-3v-7h-1z',
   },
   fop: {
     id: 'fop',
     name: 'Звітність ФОП',
-    color: '#E99A7D',
-    text: '#1D1D1F',
-    dot: '#D47E5E',
+    // 28.11 (правка власниці): помаранчевий замість pink guava #FFA9A5 / #601A00 / #D2423A
+    color: '#FFB36B',
+    text: '#5C2600',
+    dot: '#E8731A',
     icon: 'M5 2h10l5 5v15H5zM8 11h9v2H8zM8 15h9v2H8z',
   },
   hobby: {
     id: 'hobby',
     name: 'Хобі та спорт',
-    color: '#B5A5DD',
-    text: '#1D1D1F',
-    dot: '#8E7CC4',
+    color: '#EFCB84',
+    text: '#2D3F35',
+    dot: '#AD9547',
     icon: 'M1 9h2V7h4v10H3v-2H1zM23 9h-2V7h-4v10h4v-2h2zM7 11h10v2H7z',
   },
   pet: {
     id: 'pet',
     name: 'Улюбленець',
-    color: '#95BFB9',
-    text: '#1D1D1F',
-    dot: '#6A9F98',
+    color: '#2488C5',
+    text: '#F6D96B',
+    dot: '#2488C5',
     icon: 'M2 10h4v4H2zM7 5h4v4H7zM13 5h4v4h-4zM18 10h4v4h-4zM12 12l7 5v4H5v-4z',
   },
   other: {
     id: 'other',
     name: 'Без модуля',
-    color: '#1D1D1F',
-    text: '#FFFFFF',
-    dot: '#1D1D1F',
+    color: '#2D3F35',
+    text: '#FFA9A5',
+    dot: '#2D3F35',
     icon: 'M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5L5.5 21l2-7.5L2 9h7z',
   },
 };
+
+/** «хобі» (28.11, правка власниці): події модуля хобі з цією позначкою — свій колір (лавандовий #CDBDF2),
+ *  іконка «малювання»; поля при створенні ті самі, що в «спорту» */
+export const HOBBY_FREE = 'hobby:free';
+export const HOBBY_FREE_INFO: ModuleInfo = { ...MODULES.hobby, name: 'Хобі', color: '#CDBDF2', text: '#2D3F35', dot: '#8E78D6', icon: 'M16 2l6 6L10 20H4v-6z' };
+/** Колір і іконка події: модуль, а для «хобі» — його власні */
+export function modOf(it: { module: ModuleId; source?: string | null }): ModuleInfo {
+  return it.module === 'hobby' && it.source === HOBBY_FREE ? HOBBY_FREE_INFO : MODULES[it.module];
+}
 
 export const MODULE_ORDER: ModuleId[] = ['food', 'fop', 'hobby', 'pet', 'other'];
 

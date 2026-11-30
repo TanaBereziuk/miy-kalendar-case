@@ -8,30 +8,31 @@
 @font-face { font-family: 'e-UkraineHead'; src: url('/fonts/e-UkraineHead-Bold.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
 
 :root {
-  --bg: #f5f5f7;
+  --page: #f5f5f7;
+  --bg: #E5F1F8;
   --card: #ffffff;
-  --ink: #1d1d1f;
-  --muted: #6e6e73;
-  --label2: #3a3a3c;
-  --sep: rgba(60, 60, 67, 0.18);
-  --sep-strong: rgba(60, 60, 67, 0.29);
-  --fill: rgba(118, 118, 128, 0.12);
-  --danger: #d70015;
-  --now: #d47e5e;
+  --ink: #2D3F35;
+  --muted: #67695E;
+  --label2: #3B4A41;
+  --sep: rgba(45, 63, 53, 0.18);
+  --sep-strong: rgba(45, 63, 53, 0.29);
+  --fill: rgba(36, 136, 197, 0.12);
+  --danger: #D2423A;
+  --now: #2488C5;
   --today-col: rgba(0, 0, 0, 0.018);
   --shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.06);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.06);
-  --hatch: repeating-linear-gradient(135deg, rgba(60, 60, 67, 0.12) 0, rgba(60, 60, 67, 0.12) 1px, transparent 1px, transparent 6px);
+  --hatch: repeating-linear-gradient(135deg, rgba(45, 63, 53, 0.12) 0, rgba(45, 63, 53, 0.12) 1px, transparent 1px, transparent 6px);
   --gutter: 60px;
   font-family: 'e-Ukraine', -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif;
   color: var(--ink);
-  background: var(--bg);
+  background: var(--page);
   -webkit-font-smoothing: antialiased;
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--bg); }
+body { background: var(--page); }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 input::placeholder, textarea::placeholder { color: var(--muted); }
@@ -220,7 +221,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .day-col {
   position: relative;
   border-left: 0.5px solid var(--sep);
-  background-image: repeating-linear-gradient(to bottom, rgba(60, 60, 67, 0.12) 0, rgba(60, 60, 67, 0.12) 1px, transparent 1px, transparent 56px);
+  background-image: repeating-linear-gradient(to bottom, rgba(45, 63, 53, 0.12) 0, rgba(45, 63, 53, 0.12) 1px, transparent 1px, transparent 48px); /* 28.11: година 48 (було 56) */
   cursor: copy;
 }
 .event {
@@ -248,8 +249,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   top: -10px;
   padding: 2px 7px;
   border-radius: 999px;
-  background: #f6e3db;
-  color: #9a4a2c;
+  background: #D3E7F3;
+  color: #1B5E89;
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -428,7 +429,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .empty-add {
   width: 100%;
   height: 52px;
-  border: 1.5px dashed rgba(60, 60, 67, 0.28);
+  border: 1.5px dashed rgba(45, 63, 53, 0.28);
   border-radius: 16px;
   background: transparent;
   font-size: 13px;
@@ -446,14 +447,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 }
 
 /* ---------- Вхід ---------- */
-.splash { min-height: 100dvh; background: var(--bg); }
+.splash { min-height: 100dvh; background: var(--page); }
 .login {
   min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 28px 20px 48px;
-  background: var(--bg);
+  background: var(--page);
 }
 .login-frame {
   width: 100%;
@@ -461,7 +462,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   padding: 8px;
   border: 0.5px solid rgba(0, 0, 0, 0.05);
   border-radius: 34px;
-  background: rgba(60, 60, 67, 0.09);
+  background: rgba(45, 63, 53, 0.09);
 }
 .login-card {
   padding: 28px;
@@ -512,7 +513,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .mini-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-radius: 14px; }
 .mini-col { display: flex; flex-direction: column; }
 .mini-dow { padding: 0 0 6px 4px; font-size: 10px; font-weight: 600; color: var(--muted); }
-.mini-body { position: relative; height: 108px; border-left: 1px solid rgba(60, 60, 67, 0.12); border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.mini-body { position: relative; height: 108px; border-left: 1px solid rgba(45, 63, 53, 0.12); border-top: 1px solid rgba(45, 63, 53, 0.12); }
 .mini-ev { position: absolute; left: 3px; right: 3px; height: 20px; border-radius: 6px; }
 
 /* ---------- Акаунт і стан синхронізації ---------- */
@@ -536,7 +537,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   gap: 10px;
 }
 .account-email { font-size: 13px; color: var(--muted); word-break: break-all; }
-.notice.warn { background: #fbe9e4; color: #8a2e17; }
+.notice.warn { background: #FFE3E1; color: #9E2A22; }
 .link-btn { border: 0; background: none; padding: 0; font-weight: 600; text-decoration: underline; color: inherit; }
 
 /* ---------- «без дня» ---------- */
@@ -557,7 +558,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   padding: 3px 10px 3px 3px;
   border-radius: 999px;
   background: var(--card);
-  border: 1.5px dashed #8e7cc4;
+  border: 1.5px dashed #AD9547;
   font-size: 12px;
   font-weight: 600;
 }
@@ -578,7 +579,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 /* ---------- Онбординг ---------- */
 .onb {
   min-height: 100dvh;
-  background: var(--bg);
+  background: var(--page);
   padding: 28px 16px 48px;
   display: flex;
   flex-direction: column;
@@ -716,7 +717,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .inline-add input, .o-field input, .o-field select, .act-name {
   height: 46px;
   padding: 0 14px;
-  border: 0.5px solid rgba(60, 60, 67, 0.18);
+  border: 0.5px solid rgba(45, 63, 53, 0.18);
   border-radius: 12px;
   background: #fff;
   font-size: 16px;
@@ -725,12 +726,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 }
 .inline-add input { flex: 1 1 auto; }
 .round-add { width: 46px; height: 46px; flex: none; border: 0; border-radius: 999px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; }
-.dish-chip { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 6px 0 14px; border-radius: 999px; background: #8dc88a; font-size: 14px; font-weight: 500; }
+.dish-chip { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 6px 0 14px; border-radius: 999px; background: #B2DD9E; font-size: 14px; font-weight: 500; }
 .dish-chip button { width: 28px; height: 28px; border: 0; border-radius: 999px; background: transparent; display: flex; align-items: center; justify-content: center; }
 
 .deadline-banner { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 14px; line-height: 1.3; }
-.deadline-banner.urgent { border: 1px solid #b5401a; background: #ffe8df; color: var(--ink); }
-.deadline-banner.urgent svg { color: #9a3412; }
+.deadline-banner.urgent { border: 1px solid #9E2A22; background: #FFE3E1; color: var(--ink); }
+.deadline-banner.urgent svg { color: #9E2A22; }
 .deadline-list { display: flex; flex-direction: column; }
 .deadline-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid #e0e0e0; font-size: 14px; }
 .dl-text { font-weight: 600; line-height: 1.3; padding: 8px 0; }
@@ -748,13 +749,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .act-name { font-size: 17px; font-weight: 600; height: 44px; }
 .round-btn.big { width: 44px; height: 44px; border-radius: 999px; color: var(--ink); }
 .icon-picks { display: flex; flex-wrap: wrap; gap: 8px; }
-.icon-picks button { width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 0.5px solid rgba(60, 60, 67, 0.18); background: #fff; }
+.icon-picks button { width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 0.5px solid rgba(45, 63, 53, 0.18); background: #fff; }
 .icon-picks button.on { border: 0; background: var(--ink); color: #fff; }
 .days-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .day-pill { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; font-size: 13px; font-weight: 600; background: var(--fill); }
 .day-pill.on { background: var(--ink); color: #fff; }
 .at-time { display: flex; align-items: center; gap: 8px; margin-left: 6px; font-size: 14px; color: var(--muted); }
-.at-time input, .row-line input[type='time'] { height: 40px; padding: 0 10px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 10px; background: #fff; font-size: 15px; }
+.at-time input, .row-line input[type='time'] { height: 40px; padding: 0 10px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 10px; background: #fff; font-size: 15px; }
 .row-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; }
 .row-line.wrap { flex-wrap: wrap; justify-content: flex-start; gap: 10px 14px; }
 .row-line.tight { gap: 10px; min-height: 44px; }
@@ -766,7 +767,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 
 .o-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); min-width: 0; }
 .o-field input, .o-field select { height: 44px; color: var(--ink); font-weight: 400; }
-.pet-tab { height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; border: 0.5px solid rgba(60, 60, 67, 0.25); background: #fff; }
+.pet-tab { height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; border: 0.5px solid rgba(45, 63, 53, 0.25); background: #fff; }
 .pet-tab.on { border: 0; background: var(--ink); color: #fff; }
 .med { display: flex; flex-direction: column; gap: 16px; padding: 4px 0 8px; border-bottom: 0.5px solid var(--sep); }
 .often { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: -4px; font-size: 13px; color: var(--muted); }
@@ -775,15 +776,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .grid-fields.wide { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .days-input { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); font-weight: 500; }
 .days-input input { width: 72px; height: 40px; }
-.text-danger { align-self: flex-start; height: 44px; padding: 0; border: 0; background: transparent; color: #b3261e; font-size: 14px; font-weight: 600; }
-.dashed-add { align-self: flex-start; height: 44px; padding: 0 16px; border: 1px dashed rgba(60, 60, 67, 0.4); border-radius: 999px; background: transparent; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.line-card { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 14px; }
+.text-danger { align-self: flex-start; height: 44px; padding: 0; border: 0; background: transparent; color: #9E2A22; font-size: 14px; font-weight: 600; }
+.dashed-add { align-self: flex-start; height: 44px; padding: 0 16px; border: 1px dashed rgba(45, 63, 53, 0.4); border-radius: 999px; background: transparent; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.line-card { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 14px; }
 .card-name { font-size: 15px; font-weight: 700; }
 .card-name.big { font-size: 17px; margin: 0; }
 
 .push-card { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
 .full { flex-basis: 100%; }
-.example-box { padding: 16px 18px; border-radius: 16px; background: rgba(118, 118, 128, 0.1); display: flex; flex-direction: column; gap: 10px; }
+.example-box { padding: 16px 18px; border-radius: 16px; background: rgba(45, 63, 53, 0.1); display: flex; flex-direction: column; gap: 10px; }
 .example-box ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.35; }
 
 .summary-row { display: flex; gap: 14px; padding: 16px; background: var(--bg); align-items: flex-start; }
@@ -791,7 +792,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .summary-lines { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .summary-lines p { margin: 0; font-size: 12.5px; line-height: 1.3; }
 
-.preview-card { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border: 1px solid rgba(60, 60, 67, 0.12); border-radius: 22px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05); }
+.preview-card { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border: 1px solid rgba(45, 63, 53, 0.12); border-radius: 22px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05); }
 .preview-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .preview-day { font-size: 17px; }
 .preview-grid { display: flex; flex-direction: column; gap: 8px; }
@@ -800,8 +801,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .pv-time { padding-top: 8px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .pv-ev { padding: 7px 10px; border-radius: 10px; font-size: 12px; line-height: 1.35; display: flex; flex-direction: column; }
 .pv-ev.line { flex-direction: row; align-items: center; gap: 8px; height: 32px; padding: 0 10px; }
-.pv-ev.google { border: 1.5px dashed rgba(60, 60, 67, 0.45); background: #fff; color: var(--label2); }
-.preview-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; padding-top: 12px; border-top: 1px solid rgba(60, 60, 67, 0.12); font-size: 12px; color: var(--muted); }
+.pv-ev.google { border: 1.5px dashed rgba(45, 63, 53, 0.45); background: #fff; color: var(--label2); }
+.preview-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; padding-top: 12px; border-top: 1px solid rgba(45, 63, 53, 0.12); font-size: 12px; color: var(--muted); }
 .preview-legend span { display: flex; align-items: center; gap: 6px; }
 .dot-fill { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
 .dot-dash { width: 10px; height: 10px; border-radius: 50%; border: 1.5px dashed var(--muted); }
@@ -861,7 +862,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 
 /* Розділювачі між рядками блоку — стабільна лінія 1 px замість щілини 0.5 px */
 .grouped:not(.bordered) { gap: 0; background: var(--bg); }
-.grouped:not(.bordered) > * + * { border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.grouped:not(.bordered) > * + * { border-top: 1px solid rgba(45, 63, 53, 0.12); }
 
 /* Рядки блоку модулів: 16 px з кожного боку */
 .grouped-row.tall { padding: 16px; }
@@ -998,7 +999,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .radio-row { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 16px; cursor: pointer; }
 .radio-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 /* Радіокнопка: 22 px; не обрана — біла з обводкою 1.5 px, обрана — чорна з білою крапкою 8 px */
-.radio-dot { flex: none; width: 22px; height: 22px; margin-top: 1px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(60, 60, 67, 0.29); background: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.radio-dot { flex: none; width: 22px; height: 22px; margin-top: 1px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(45, 63, 53, 0.29); background: #fff; display: inline-flex; align-items: center; justify-content: center; }
 .radio-dot.on { border: 0; background: var(--ink); }
 .radio-dot.on::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
 .radio-input:focus-visible + .radio-dot { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -1008,7 +1009,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .radio-body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 0 16px 16px 52px; }
 .radio-body .seg { align-self: stretch; }
 /* Тег групи: капсула 24 px кольору ФОП, текст 12/600 */
-.group-tag { align-self: flex-start; display: inline-flex; align-items: center; height: 24px; margin-top: 2px; padding: 0 10px; border-radius: 999px; background: #e99a7d; color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1; }
+.group-tag { align-self: flex-start; display: inline-flex; align-items: center; height: 24px; margin-top: 2px; padding: 0 10px; border-radius: 999px; background: #FFA9A5; color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1; }
 /* Маленька другорядна кнопка (fill) — «Змінити», «Відкрити Е-кабінет» */
 .chip-btn.small { flex: none; height: 28px; padding: 0 12px; font-size: 12px; }
 .grouped-row.tall > .chip-btn.small { align-self: flex-start; margin-top: 2px; }
@@ -1016,7 +1017,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 /* «Кому ви платите»: назва, опис, чипи й примітка одна під одною */
 .grouped-row.pay-row { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; }
 .pay-row .row-text { gap: 6px; }
-.choice-chip { height: 36px; padding: 0 14px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 999px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 500; }
+.choice-chip { height: 36px; padding: 0 14px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 999px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 500; }
 .choice-chip.on { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 600; }
 .nav-next.off { background: var(--fill); color: var(--muted); box-shadow: none; opacity: 1; cursor: default; }
 /* Рядки блоку «ПДВ і працівники» — 16 px з боків, як рядок модуля */
@@ -1030,7 +1031,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .radio-row .row-desc, .radio-body .row-desc { font-size: 11px; line-height: 1.3; }
 .radio-row .row-text { gap: 4px; padding-top: 3px; }
 .radio-dot { margin-top: 0; }
-.group-tag { height: 20px; padding: 0 8px; background: #f6e3db; color: #9a4a2c; font-size: 11px; font-weight: 600; }
+.group-tag { height: 20px; padding: 0 8px; background: #D3E7F3; color: #1B5E89; font-size: 11px; font-weight: 600; }
 
 /* Крок ФОП (14.11, правка 2): без ліній між варіантами «як ви працюєте»;
    примітка про Е-кабінет після питань — 11, посилання текстом з підкресленням */
@@ -1075,7 +1076,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
    обрана — обводка 1.5 ink (без зсуву вмісту); радіо приховане, фокус — обведення картки */
 .radio-list > .choice-cards { border-top: 0; }
 .choice-cards { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
-.choice-card { display: flex; align-items: center; gap: 8px; padding-right: 14px; border-radius: 12px; background: #fff; border: 0.5px solid rgba(60, 60, 67, 0.18); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 0.15s, border-color 0.15s; }
+.choice-card { display: flex; align-items: center; gap: 8px; padding-right: 14px; border-radius: 12px; background: #fff; border: 0.5px solid rgba(45, 63, 53, 0.18); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 0.15s, border-color 0.15s; }
 .choice-card.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .choice-main { position: relative; flex: 1 1 auto; min-width: 0; padding: 12px 0 12px 14px; cursor: pointer; }
 .choice-main .row-text { gap: 4px; padding-top: 0; }
@@ -1099,7 +1100,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 
 /* Крок ФОП (14.11, правка 8): лінія лише між вибором і «ПДВ і працівники»; над «кому ви платите» — 16;
    «що зʼявиться в календарі» — далі від примітки (40 замість 24); у переліку дедлайнів без ліній */
-.radio-list > .grouped-row.tall { border-top: 1px solid rgba(60, 60, 67, 0.12) !important; }
+.radio-list > .grouped-row.tall { border-top: 1px solid rgba(45, 63, 53, 0.12) !important; }
 .radio-list > .grouped-row:not(.tall):not(.pay-row) { padding-bottom: 0; }
 .radio-list > .grouped-row.pay-row { padding-top: 16px; }
 .step > .fop-preview { margin-top: 16px; }
@@ -1118,14 +1119,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 /* Крок ФОП (14.11, правка 10): випадний список групи не підсвічується чорним при натисканні —
    без обводки ink; для клавіатури — м'яке кільце separator-strong 2 px */
 .onb .group-select, .onb .group-select:focus { border: 0; outline: none; box-shadow: none; }
-.onb .group-select:focus-visible { box-shadow: 0 0 0 2px rgba(60, 60, 67, 0.29); }
+.onb .group-select:focus-visible { box-shadow: 0 0 0 2px rgba(45, 63, 53, 0.29); }
 
 /* Крок ФОП (14.11, правка 11): нова структура полів — один сірий блок із секціями через лінію:
    група (4 варіанти сіткою 2 × 2), ставка, ЄСВ за себе, виплати іншим (позначки).
    Заголовок секції 16 bold, від нього до варіантів 16; секція 16 з усіх боків */
 .fop-form { overflow: hidden; }
 .fop-form > .fop-sec { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-top: 0; }
-.fop-form > .fop-sec + .fop-sec { border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.fop-form > .fop-sec + .fop-sec { border-top: 1px solid rgba(45, 63, 53, 0.12); }
 .fop-q { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
 .fop-sec .choice-cards { padding: 0; }
 .choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -1134,7 +1135,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .choice-card.compact:has(.radio-input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .fop-sec .choice-main { align-items: center; padding-top: 12px; padding-bottom: 12px; }
 /* Позначка (чекбокс) 18 px: не обрана — біла з обводкою 1.5 separator-strong, обрана — ink з білою галочкою; радіус 5 */
-.check-box { flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 5px; border: 1.5px solid rgba(60, 60, 67, 0.29); background: #fff; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+.check-box { flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 5px; border: 1.5px solid rgba(45, 63, 53, 0.29); background: #fff; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
 .check-box.on { border: 0; background: var(--ink); }
 .check-box svg { fill: currentColor; }
 /* «Не знаєте свою групу?» — текстове посилання-кнопка 12, ink 600, підкреслення; підказки секцій 11 */
@@ -1146,12 +1147,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
    без чорної обводки при натисканні); ЄСВ — звичайні радіокнопки без карток; «здійснюю виплати іншим» —
    перемикач у рядку з заголовком, під ним чипи (кілька) */
 .onb .fop-select, .onb .fop-select:focus {
-  width: 100%; height: 44px; padding: 0 40px 0 14px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px; background-color: #fff; color: var(--ink);
+  width: 100%; height: 44px; padding: 0 40px 0 14px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px; background-color: #fff; color: var(--ink);
   font: inherit; font-size: 14px; font-weight: 600; outline: none; box-shadow: none; appearance: none; -webkit-appearance: none; cursor: pointer;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231d1d1f' d='M3.5 8.5 6 6l6 6 6-6 2.5 2.5L12 17z'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 12px;
 }
-.onb .fop-select:focus-visible { box-shadow: 0 0 0 2px rgba(60, 60, 67, 0.29); }
+.onb .fop-select:focus-visible { box-shadow: 0 0 0 2px rgba(45, 63, 53, 0.29); }
 .fop-q label { cursor: pointer; }
 .plain-radios { display: flex; flex-direction: column; gap: 12px; }
 .plain-radio { position: relative; display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 1.3; cursor: pointer; }
@@ -1168,11 +1169,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
    для «N разів на тиждень» — примітка про перетягування; «Додати ще одне заняття» — сіра кнопка на всю ширину */
 .icon-dd { position: relative; flex: none; }
 .icon-dd-btn { display: flex; align-items: center; gap: 6px; padding: 0 8px 0 0; height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; }
-.icon-dd-tile { width: 44px; height: 44px; border-radius: 12px; background: #a98beb; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
+.icon-dd-tile { width: 44px; height: 44px; border-radius: 12px; background: #EFCB84; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
 .icon-dd-btn svg { fill: currentColor; transition: transform 0.15s; }
 .icon-dd-btn svg.flip { transform: rotate(180deg); }
 .icon-dd-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.icon-dd-list { position: absolute; z-index: 20; top: 50px; left: 0; width: 200px; margin: 0; padding: 4px; list-style: none; border-radius: 12px; background: #fff; border: 0.5px solid rgba(60, 60, 67, 0.18); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.12); }
+.icon-dd-list { position: absolute; z-index: 20; top: 50px; left: 0; width: 200px; margin: 0; padding: 4px; list-style: none; border-radius: 12px; background: #fff; border: 0.5px solid rgba(45, 63, 53, 0.18); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.12); }
 .icon-dd-list button { width: 100%; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font-size: 14px; text-align: left; cursor: pointer; }
 .icon-dd-list button:hover, .icon-dd-list button:focus-visible { background: var(--fill); outline: none; }
 .icon-dd-list button.on { font-weight: 600; }
@@ -1183,7 +1184,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .act-card .act-row > :last-child { margin-left: auto; }
 .act-days { display: flex; gap: 4px; justify-content: flex-end; }
 .act-card .day-pill { width: 32px; height: 32px; }
-.act-card .act-time { height: 40px; padding: 0 10px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
+.act-card .act-time { height: 40px; padding: 0 10px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
 .onb .act-card .act-time:focus { outline: none; border: 1px solid var(--ink); }
 .onb .hint.act-note { margin-top: -4px; font-size: 11px; line-height: 1.3; }
 .add-act-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; border: 0; border-radius: 999px; background: var(--fill); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -1196,10 +1197,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .pet-step .act-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-height: 40px; }
 .pet-step .act-label { font-size: 14px; font-weight: 400; color: var(--ink); }
 .pet-step .act-row > :last-child { margin-left: auto; }
-.pet-step .act-time, .pet-step .row-select { height: 40px; padding: 0 10px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
+.pet-step .act-time, .pet-step .row-select { height: 40px; padding: 0 10px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
 .pet-step .act-time.num { width: 72px; text-align: right; }
 .pet-step .row-select { appearance: none; -webkit-appearance: none; padding-right: 30px; font-weight: 600; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%231d1d1f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center; }
-.pet-step .pet-input { height: 44px; padding: 0 12px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px; background: #fff; font: inherit; font-size: 12px; color: var(--ink); width: 100%; box-sizing: border-box; }
+.pet-step .pet-input { height: 44px; padding: 0 12px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px; background: #fff; font: inherit; font-size: 12px; color: var(--ink); width: 100%; box-sizing: border-box; }
 .onb .pet-step .act-time:focus, .onb .pet-step .row-select:focus, .onb .pet-step .pet-input:focus { outline: none; border: 1px solid var(--ink); }
 .pet-step .med { gap: 12px; padding: 0 0 16px; }
 .pet-step .med .often { margin-top: 0; }
@@ -1213,7 +1214,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .onb .act-name { font-size: 14px; font-weight: 600; }
 .act-card > .act-head { margin-bottom: 4px; }
 .act-card .act-label, .pet-step .act-label { font-size: 14px; font-weight: 600; color: var(--ink); }
-.icon-dd-grid { position: absolute; z-index: 20; top: 50px; left: 0; display: grid; grid-template-columns: repeat(4, 40px); gap: 4px; padding: 8px; border-radius: 12px; background: #fff; border: 0.5px solid rgba(60, 60, 67, 0.18); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.12); }
+.icon-dd-grid { position: absolute; z-index: 20; top: 50px; left: 0; display: grid; grid-template-columns: repeat(4, 40px); gap: 4px; padding: 8px; border-radius: 12px; background: #fff; border: 0.5px solid rgba(45, 63, 53, 0.18); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.12); }
 .icon-dd-grid button { width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--ink); cursor: pointer; }
 .icon-dd-grid button:hover, .icon-dd-grid button:focus-visible { background: var(--fill); outline: none; }
 .icon-dd-grid button.on { background: var(--ink); color: #fff; }
@@ -1224,8 +1225,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .acts-add { display: inline-flex; align-items: center; gap: 6px; flex: none; font-weight: 600; }
 .acts-add svg { fill: currentColor; }
 
-/* Банер «найближчий дедлайн» у «що зʼявиться в календарі» (правка 14.11, 19:50) — легкий оранжевий фон #ffecd9 замість сірого; терміновий (≤3 дні) додатково з обводкою #b5401a */
-.deadline-banner, .deadline-banner.urgent { background: #ffecd9; color: var(--ink); }
+/* Банер «найближчий дедлайн» у «що зʼявиться в календарі» (правка 14.11, 19:50) — легкий оранжевий фон #FFE3E1 замість сірого; терміновий (≤3 дні) додатково з обводкою #9E2A22 */
+.deadline-banner, .deadline-banner.urgent { background: #FFE3E1; color: var(--ink); }
 
 /* Крок хобі (правка 14.11, 19:56): між картками занять 8 (було 24); усередині картки між елементами 20 (було 16), від шапки до табів 24 (було 20) */
 .step > .act-card + .act-card { margin-top: -16px; }
@@ -1249,14 +1250,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 
 /* Крок улюбленця (правка 14.11, 21:26):
    таби виду — обраний білий, текст чорний (звичайні сегменти);
-   щеплення й інші процедури — без вкладених карток і рамок: групи рядків, між групами лінія rgba(60,60,67,.12);
+   щеплення й інші процедури — без вкладених карток і рамок: групи рядків, між групами лінія rgba(45, 63, 53,.12);
    ветеринар — «останній огляд», «наступний візит» (дата + час), «повторювати» → «інтервал» 6 / 12;
    «Додати ще ліки» / «Додати процедуру» — текстова кнопка з «+» (ink, 12/600, висота 32). */
 .pet-step .pet-group { display: flex; flex-direction: column; gap: 20px; }
-.pet-step .pet-group + .pet-group { padding-top: 20px; border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.pet-step .pet-group + .pet-group { padding-top: 20px; border-top: 1px solid rgba(45, 63, 53, 0.12); }
 .pet-step .act-row .pair { display: inline-flex; gap: 8px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
 .pet-step .act-row .pair input[type="time"] { width: 112px; }
-.pet-step .med { border-bottom: 1px solid rgba(60, 60, 67, 0.12); }
+.pet-step .med { border-bottom: 1px solid rgba(45, 63, 53, 0.12); }
 .text-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .text-add svg { fill: currentColor; }
 .pet-step .section-body .text-add { margin-top: -8px; }
@@ -1289,12 +1290,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .modules-step .nav-next { flex: 1 1 100%; width: 100%; margin-left: 0; justify-content: center; }
 .modules-step .nav-next .lbl-long, .modules-step .nav-next .lbl-short { justify-content: center; }
 
-/* Крок ФОП (правка 14.11, 22:15): «найближчий дедлайн», перелік і «ще N» — один оранжевий блок #ffecd9 (радіус 12, відступ 10 × 12);
-   перелік — під лінією rgba(60,60,67,.12) 1 px, від неї 8; терміновий (≤3 дні) — обводка 1 px #b5401a */
-.deadline-card { display: flex; flex-direction: column; border-radius: 12px; background: #ffecd9; padding: 10px 12px; }
-.deadline-card.urgent { border: 1px solid #b5401a; }
+/* Крок ФОП (правка 14.11, 22:15): «найближчий дедлайн», перелік і «ще N» — один оранжевий блок #FFE3E1 (радіус 12, відступ 10 × 12);
+   перелік — під лінією rgba(45, 63, 53,.12) 1 px, від неї 8; терміновий (≤3 дні) — обводка 1 px #9E2A22 */
+.deadline-card { display: flex; flex-direction: column; border-radius: 12px; background: #FFE3E1; padding: 10px 12px; }
+.deadline-card.urgent { border: 1px solid #9E2A22; }
 .fop-preview .deadline-card .deadline-banner, .fop-preview .deadline-card .deadline-banner.urgent { padding: 0 0 10px; background: transparent; border: 0; border-radius: 0; }
-.deadline-card .deadline-banner + .deadline-list { padding-top: 8px; border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.deadline-card .deadline-banner + .deadline-list { padding-top: 8px; border-top: 1px solid rgba(45, 63, 53, 0.12); }
 .deadline-card .dl-toggle { color: var(--ink); }
 
 /* Крок улюбленця (правка 14.11, 22:15): «раз на тиждень» → «бажаний день» (кружки 32 через 4, один обраний);
@@ -1314,7 +1315,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .wk-loose-label { font-size: 11px; font-weight: 600; color: var(--muted); margin-right: 4px; }
 .wk-scroll { overflow-x: auto; border-radius: 12px; background: #fff; }
 .wk-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); min-height: 180px; }
-.wk-col { display: flex; flex-direction: column; min-width: 0; border-left: 0.5px solid rgba(60, 60, 67, 0.18); }
+.wk-col { display: flex; flex-direction: column; min-width: 0; border-left: 0.5px solid rgba(45, 63, 53, 0.18); }
 .wk-col:first-child { border-left: 0; }
 .wk-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 6px; font-size: 11px; color: var(--muted); }
 .wk-day b { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--ink); }
@@ -1366,7 +1367,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
    У сітці тижня клітинка під час перетягування — легкий фон харчування; страви-події можна перетягувати між днями й годинами.
    Телефон: у групах дня — текстова кнопка «+ Додати страву» → список страв (той самий вигляд, вікно знизу). */
 .food-toggle { gap: 8px; background: var(--card); border: 0.5px solid rgba(0, 0, 0, 0.08); box-shadow: var(--shadow-pill); padding: 0 14px 0 6px; height: 40px; font-weight: 600; }
-.food-toggle svg { width: 24px; height: 24px; padding: 5px; box-sizing: border-box; border-radius: 999px; background: #a3c6a0; fill: var(--ink); }
+.food-toggle svg { width: 24px; height: 24px; padding: 5px; box-sizing: border-box; border-radius: 999px; background: #B2DD9E; fill: var(--ink); }
 .food-toggle.on { background: var(--ink); color: #fff; }
 main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
 .food-panel { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; background: var(--card); box-shadow: var(--shadow-card); box-sizing: border-box; }
@@ -1391,7 +1392,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .food-meta { font-size: 12px; color: var(--muted); line-height: 1.25; }
 .food-empty { padding: 8px 4px; line-height: 1.3; }
 .food-panel .hint.xs { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.3; }
-.food-week { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.food-week { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; border-top: 1px solid rgba(45, 63, 53, 0.12); }
 .food-week .btn.small:disabled { opacity: 0.45; cursor: default; }
 .btn.danger.small { background: var(--danger); color: #fff; }
 .day-col.drop-on, .group-cell.drop-on { background-color: rgba(163, 198, 160, 0.28) !important; }
@@ -1423,7 +1424,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .dish-dialog .field > span, .dish-dialog .field > legend { padding: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
 .dish-dialog .field > legend { margin-bottom: 6px; }
 .dish-dialog .field input, .dish-dialog .field textarea {
-  padding: 0 12px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px; background: #fff;
+  padding: 0 12px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px; background: #fff;
   font: inherit; font-size: 12px; color: var(--ink); box-sizing: border-box;
 }
 .dish-dialog .field input { height: 44px; }
@@ -1443,7 +1444,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .dish-dialog .actions .btn.primary:disabled { background: var(--fill); color: var(--muted); box-shadow: none; }
 /* Картка страви (16.11, 10:07): угорі місце для фото 160 (радіус 16), далі джерело, назва, опис;
    інгредієнти — чипи 36, виділені з опису автоматично, з кнопкою «прибрати». Необовʼязкових полів немає. */
-.dish-photo-empty { width: 100%; height: 160px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 16px; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; flex: none; }
+.dish-photo-empty { width: 100%; height: 160px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 16px; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; flex: none; }
 .dish-photo-empty:hover { background: var(--fill); }
 .dish-photo-empty svg { fill: currentColor; }
 .dish-photo-box { position: relative; flex: none; }
@@ -1454,7 +1455,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .dish-photo-btn svg { fill: currentColor; }
 .dish-label { font-size: 12px; font-weight: 600; color: var(--muted); }
 .dish-dialog .chips { gap: 8px; }
-.ingr-chip { height: 36px; padding: 0 8px 0 14px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 999px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+.ingr-chip { height: 36px; padding: 0 8px 0 14px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 999px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
 .ingr-chip button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 999px; background: var(--fill); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .ingr-chip button svg { fill: currentColor; }
 /* Картка страви (16.11, 10:20): на ноутбуці — панель праворуч, притиснута до краю екрана, на всю висоту,
@@ -1465,7 +1466,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
   .dish-overlay .dish-dialog {
     pointer-events: auto; width: 440px; max-width: 100%; height: 100dvh; max-height: 100dvh;
     border-radius: 24px 0 0 24px; padding: 24px 24px 20px; animation: dishSheetIn 0.2s ease-out;
-    box-shadow: -1px 0 0 rgba(60, 60, 67, 0.12), -20px 0 60px rgba(0, 0, 0, 0.12);
+    box-shadow: -1px 0 0 rgba(45, 63, 53, 0.12), -20px 0 60px rgba(0, 0, 0, 0.12);
   }
   .dish-overlay .dish-dialog .actions { margin-top: auto; }
 }
@@ -1500,7 +1501,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
    Поля залежать від вкладки: «харчування» — поля картки страви (фото, джерело, назва, опис, інгредієнти), решта — поки загальні. */
 .event-tabs { flex: none; }
 .event-dialog .field select {
-  height: 44px; padding: 0 12px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px; background: #fff;
+  height: 44px; padding: 0 12px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px; background: #fff;
   font: inherit; font-size: 12px; color: var(--ink); box-sizing: border-box;
 }
 .event-dialog .field select:focus { outline: none; border: 1px solid var(--ink); }
@@ -1518,7 +1519,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 }
 .dish-dialog .actions {
   position: sticky; bottom: -20px; z-index: 2; margin: auto -24px -20px; padding: 12px 24px 20px;
-  background: #fff; box-shadow: 0 -1px 0 rgba(60, 60, 67, 0.12);
+  background: #fff; box-shadow: 0 -1px 0 rgba(45, 63, 53, 0.12);
 }
 @media (max-width: 760px) {
   .dish-dialog .actions { margin-left: -22px; margin-right: -22px; padding-left: 22px; padding-right: 22px; }
@@ -1530,7 +1531,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 /* Асистент (16.11): «+» відкриває лише чат «що запланувати» — панель праворуч 528 як картка страви (на телефоні вікно знизу).
    Повідомлення 14; ваші — сіра бульбашка bg, радіус 16, відступ 10 × 14, праворуч; відповіді — текст 14 ink і перелік подій
    у сірому блоці bg радіус 12 (рядок: плитка 30 радіус 8 кольору модуля, назва 14/600, дата й час 12 muted; між рядками лінія
-   rgba(60,60,67,.12)); «Скасувати» — мала капсула fill 28, 12/600. Унизу закріплене поле (44, біле, обводка 0.5 separator,
+   rgba(45, 63, 53,.12)); «Скасувати» — мала капсула fill 28, 12/600. Унизу закріплене поле (44, біле, обводка 0.5 separator,
    радіус 12, текст 14, росте до 5 рядків) і кругла кнопка ink 44 зі стрілкою. Над полем — чип дати клітинки fill 28 з «×». */
 .assistant-dialog { gap: 20px; }
 .chat { display: flex; flex-direction: column; gap: 16px; flex: 1 1 auto; }
@@ -1538,7 +1539,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .chat-intro p { margin: 0 0 8px; font-size: 14px; line-height: 1.3; color: var(--ink); }
 .chat-intro .chips { gap: 8px; }
 .chat-example {
-  height: 36px; padding: 0 14px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 999px; background: #fff;
+  height: 36px; padding: 0 14px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 999px; background: #fff;
   color: var(--ink); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
 }
 .chat-example:hover { background: var(--bg); }
@@ -1550,7 +1551,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .chat-bot p { margin: 0; font-size: 14px; line-height: 1.3; }
 .chat-items { list-style: none; margin: 0; padding: 0 12px; align-self: stretch; border-radius: 12px; background: var(--bg); }
 .chat-items li { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
-.chat-items li + li { border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.chat-items li + li { border-top: 1px solid rgba(45, 63, 53, 0.12); }
 .chat-tile { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .chat-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .chat-item-text b { font-size: 14px; font-weight: 600; line-height: 1.25; }
@@ -1574,7 +1575,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .chat-row { display: flex; align-items: flex-end; gap: 8px; }
 .chat-row textarea {
   flex: 1 1 auto; min-width: 0; height: 44px; min-height: 44px; max-height: 120px; padding: 12px; box-sizing: border-box;
-  border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px; background: #fff; color: var(--ink);
+  border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px; background: #fff; color: var(--ink);
   font: inherit; font-size: 14px; line-height: 1.3; resize: none;
 }
 .chat-row textarea:focus { outline: none; border: 1px solid var(--ink); padding: 11.5px; }
@@ -1597,7 +1598,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .assistant-dock.dialog {
   width: 528px; max-width: 100vw; height: 100dvh; max-height: 100dvh; box-sizing: border-box;
   border-radius: 24px 0 0 24px; padding: 24px 24px 20px; animation: dishSheetIn 0.2s ease-out;
-  box-shadow: -1px 0 0 rgba(60, 60, 67, 0.12), -20px 0 60px rgba(0, 0, 0, 0.12);
+  box-shadow: -1px 0 0 rgba(45, 63, 53, 0.12), -20px 0 60px rgba(0, 0, 0, 0.12);
 }
 @media (prefers-reduced-motion: reduce) { .assistant-dock.dialog { animation: none; } }
 .fab-asst {
@@ -1626,20 +1627,20 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .food-panel.embedded .food-week { margin-top: auto; }
 
 /* Бічне меню (16.11, 12:19) — як у Google Календарі. Праворуч смуга 56 на всю висоту на фоні сторінки bg (без картки й тіні):
-   угорі за 24 кнопки-іконки 40 (кругла, без фону; при наведенні — rgba(118,118,128,.08); відкрита — fill), між ними 12:
+   угорі за 24 кнопки-іконки 40 (кругла, без фону; при наведенні — rgba(45, 63, 53,.08); відкрита — fill), між ними 12:
    «Асистент» — хмарка 20 ink, «Страви» — кругла плитка 24 кольору харчування з іконкою 14. Натискання відкриває панель
    ліворуч від смуги (422 на всю висоту, лівий край радіус 24, кругла «×» 30 у шапці), повторне — закриває.
    Календар зсувається: 56 (панель закрита) або 56 + 422. Кнопки «Страви» в шапці календаря більше немає.
    Вікна «нова подія», «подія» й картка страви відкриваються поряд зі смугою (вона лишається видимою). */
 .side-rail {
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 16; width: 56px; box-sizing: border-box; padding-top: 24px;
-  display: flex; flex-direction: column; align-items: center; gap: 12px; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; gap: 12px; background: var(--page);
 }
 .rail-btn {
   width: 40px; height: 40px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--ink);
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
-.rail-btn:hover { background: rgba(118, 118, 128, 0.08); }
+.rail-btn:hover { background: rgba(45, 63, 53, 0.08); }
 .rail-btn.on { background: var(--fill); }
 .rail-tile { width: 24px; height: 24px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; }
 .rail-tile svg { fill: currentColor; }
@@ -1736,7 +1737,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .event-view-overlay { position: fixed; inset: 0; z-index: 60; background: transparent; }
 .event-view {
   position: absolute; width: 320px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 12px;
-  background: #fff; border-radius: 24px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(60, 60, 67, 0.18);
+  background: #fff; border-radius: 24px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(45, 63, 53, 0.18);
 }
 .event-view-head { display: flex; align-items: flex-start; gap: 12px; }
 .event-view-tile { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
@@ -1749,55 +1750,55 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .event-view-hint { margin: 0; font-size: 11px; line-height: 1.3; color: var(--muted); }
 .event-view-actions { display: flex; gap: 8px; }
 .event-view-actions .btn { flex: 1 1 0; min-width: 0; height: 40px; padding: 0 12px; font-size: 12px; font-weight: 600; justify-content: center; }
-.event-view-actions .btn.danger-text { color: #b3261e; }
+.event-view-actions .btn.danger-text { color: #9E2A22; }
 .event-view-actions .btn.danger { background: var(--danger); color: #fff; }
 .event-view-overlay.phone { background: rgba(0, 0, 0, 0.3); display: flex; align-items: flex-end; }
 .event-view-overlay.phone .event-view { position: static; width: 100%; max-width: none; border-radius: 24px 24px 0 0; padding-bottom: 28px; box-shadow: none; }
 
 /* Бічне меню й страви (16.11, 20:00): «Страви» в меню — лише іконка 20 без кольорової плитки (ink); активна секція — іконка
-   зеленого кольору харчування (#7aa876), без підкладки fill; те саме для «Асистента». Пояснення в «що запланувати» — 11 muted.
+   зеленого кольору харчування (#6FA35A), без підкладки fill; те саме для «Асистента». Пояснення в «що запланувати» — 11 muted.
    У «страви»: пошук — поле з дизайн-системи (44, біле, обводка 0.5 separator, радіус 12, текст 12; активне — обводка 1 px ink);
    поруч із заголовком — кругла «+» 30 (fill) і кругла «…» 30 (fill) з меню «Скопіювати минулий тиждень» / «Очистити тиждень»
    (біла картка радіус 12, тінь випадного списку, рядки 40, текст 12/600). */
 .rail-btn svg { fill: currentColor; }
-.rail-btn.on { background: transparent; color: #7aa876; }
-.rail-btn:hover { background: rgba(118, 118, 128, 0.08); }
+.rail-btn.on { background: transparent; color: #6FA35A; }
+.rail-btn:hover { background: rgba(45, 63, 53, 0.08); }
 .chat-intro p { font-size: 11px; line-height: 1.3; color: var(--muted); }
 .food-panel.embedded .food-search {
-  height: 44px; padding: 0 12px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px; background: #fff; font-size: 12px;
+  height: 44px; padding: 0 12px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px; background: #fff; font-size: 12px;
 }
 .food-panel.embedded .food-search:focus { outline: none; box-shadow: none; border: 1px solid var(--ink); }
 .dialog-head { position: relative; }
 .food-head-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .food-menu {
   position: absolute; top: calc(100% + 4px); right: 0; z-index: 5; min-width: 220px; padding: 4px; display: flex; flex-direction: column;
-  background: #fff; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px;
+  background: #fff; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.12);
 }
 .food-menu button { height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; }
 .food-menu button:hover:not(:disabled) { background: var(--fill); }
 .food-menu button:disabled { color: var(--muted); cursor: default; }
-.food-menu button.danger { color: #b3261e; }
+.food-menu button.danger { color: #9E2A22; }
 /* Бічне меню (16.11, 20:00): іконка «Асистент» стоїть на одному рівні із заголовком панелі — шапка панелі 40, відступ згори 24,
    іконки меню — з відступом 24 згори (центри збігаються) */
 .side .side-rail { padding-top: 24px; }
 .side .assistant-dock .dialog-head { height: 40px; min-height: 40px; }
 
 /* Список страв (16.11, 20:10): пошук — поле з дизайн-системи (44, біле, обводка 0.5 separator, радіус 12, текст 12) з іконкою лупи 16
-   ліворуч (відступ 14, muted); перед списком — прямокутний блок з пунктирною рамкою (1.5 px, rgba(60,60,67,.28), радіус 16, висота 56)
+   ліворуч (відступ 14, muted); перед списком — прямокутний блок з пунктирною рамкою (1.5 px, rgba(45, 63, 53,.28), радіус 16, висота 56)
    з іконкою страви 20 і текстом «Додати страву» 12/600 — швидко додати нову страву. Так само в бічній панелі й у вікні на телефоні. */
 .food-search-wrap { position: relative; width: 100%; }
 .food-search-wrap > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); fill: var(--muted); pointer-events: none; }
 .food-search-wrap .food-search {
-  height: 44px; padding: 0 12px 0 40px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px; background: #fff; font-size: 12px;
+  height: 44px; padding: 0 12px 0 40px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px; background: #fff; font-size: 12px;
 }
 .food-search-wrap .food-search:focus { outline: none; box-shadow: none; border: 1px solid var(--ink); }
 .food-add-block {
-  width: 100%; height: 56px; flex: none; border: 1.5px dashed rgba(60, 60, 67, 0.28); border-radius: 16px; background: transparent;
+  width: 100%; height: 56px; flex: none; border: 1.5px dashed rgba(45, 63, 53, 0.28); border-radius: 16px; background: transparent;
   color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
 }
 .food-add-block svg { fill: currentColor; }
-.food-add-block:hover { background: rgba(118, 118, 128, 0.08); }
+.food-add-block:hover { background: rgba(45, 63, 53, 0.08); }
 .food-panel.embedded .food-search-wrap .food-search { padding: 0 12px 0 40px; }
 .food-search-wrap > svg { width: 18px; height: 18px; }
 
@@ -1806,7 +1807,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
    лише в підтвердженні видалення. Картка: відступ 20, між блоками 12. */
 .event-view-tools { display: flex; justify-content: flex-end; gap: 8px; }
 .event-view-tools .round-btn svg { fill: currentColor; }
-.event-view-tools .round-btn.active-danger { color: #b3261e; }
+.event-view-tools .round-btn.active-danger { color: #9E2A22; }
 
 /* Повідомлення знизу (16.11, 20:20): після видалення події — чорна капсула ink внизу по центру (за 24 від краю; на телефоні вище
    кнопок «+» — за 92): текст 13 білий, «Скасувати» 13/600 білий з підкресленням; зникає за 5 секунд. */
@@ -1840,7 +1841,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .hobby-label { font-size: 14px; font-weight: 600; color: var(--ink); }
 .hobby-days { display: flex; gap: 4px; justify-content: flex-end; }
 .hobby-form .day-pill { width: 32px; height: 32px; }
-.hobby-time { height: 40px; padding: 0 10px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
+.hobby-time { height: 40px; padding: 0 10px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
 .hobby-time:focus { outline: none; border: 1px solid var(--ink); }
 .hobby-note { margin: -4px 0 0; font-size: 11px; line-height: 1.3; color: var(--muted); }
 @media (max-width: 520px) {
@@ -1875,7 +1876,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .fop-tab .fop-form { border-radius: 24px; }
 .fop-tab .fop-preview { margin-top: 0; }
 .event-dialog .fop-select {
-  width: 100%; height: 44px; padding: 0 40px 0 14px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px; background-color: #fff; color: var(--ink);
+  width: 100%; height: 44px; padding: 0 40px 0 14px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px; background-color: #fff; color: var(--ink);
   font: inherit; font-size: 14px; font-weight: 600; outline: none; box-shadow: none; appearance: none; -webkit-appearance: none; cursor: pointer;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231d1d1f' d='M3.5 8.5 6 6l6 6 6-6 2.5 2.5L12 17z'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 12px;
@@ -1896,7 +1897,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 
 /* Вкладка «ФОП», профіль уже налаштовано (17.11, 22:29): заголовок «нагадування» 16 bold, за 16 — сірий блок радіус 24
    з радіокнопками (18) — найближчий дедлайн кожного виду за профілем (назва 14, під нею «до дд.мм.рррр» 12 muted)
-   і «своє нагадування»; рядок 16 з усіх боків, між рядками лінія rgba(60,60,67,.12). Своє нагадування — поле «назва» 44.
+   і «своє нагадування»; рядок 16 з усіх боків, між рядками лінія rgba(45, 63, 53,.12). Своє нагадування — поле «назва» 44.
    Далі «дата» і «час» (поля 44 у ряд через 20), примітка 11. Між елементами 20. Поля онбордингу — лише якщо крок ФОП пропущено. */
 .fop-remind { display: flex; flex-direction: column; gap: 16px; }
 .fop-remind-list { border-radius: 24px; }
@@ -1933,7 +1934,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .quick-overlay .quick-dialog {
   position: absolute; width: 400px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); margin: 0;
   padding: 20px 20px 0; border-radius: 24px; overflow-y: auto; box-sizing: border-box; gap: 20px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(60, 60, 67, 0.18);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(45, 63, 53, 0.18);
 }
 .quick-overlay .quick-dialog .actions { position: sticky; bottom: 0; margin: auto -20px 0; padding: 12px 20px 20px; background: #fff; }
 .quick-dialog .dish-photo-empty { height: 96px; }
@@ -1956,14 +1957,14 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .quick-overlay .quick-dialog .actions .btn.secondary { padding: 0 20px; }
 
 /* Виділена клітинка (18.11, 10:20): поки відкрито перелік «що додати» або компактне вікно, на місці майбутньої події —
-   блок як подія (відступ 3 з боків, радіус 10): спершу сірий rgba(118,118,128,.24) з обводкою 1.5 ink,
+   блок як подія (відступ 3 з боків, радіус 10): спершу сірий rgba(45, 63, 53,.24) з обводкою 1.5 ink,
    після вибору модуля — колір модуля з тією ж обводкою. «Весь день» — клітинка з обводкою 1.5 ink усередині і сірим тлом.
    Телефон: «Додати подію» у групі дня — суцільна обводка 1.5 ink і тло fill. */
 .cell-selected-block {
   position: absolute; left: 3px; right: 3px; border-radius: 10px; pointer-events: none; z-index: 3;
-  background: rgba(118, 118, 128, 0.24); box-shadow: inset 0 0 0 1.5px var(--ink);
+  background: rgba(45, 63, 53, 0.24); box-shadow: inset 0 0 0 1.5px var(--ink);
 }
-.allday-cell.cell-selected { box-shadow: inset 0 0 0 1.5px var(--ink); border-radius: 6px; background-color: rgba(118, 118, 128, 0.16) !important; }
+.allday-cell.cell-selected { box-shadow: inset 0 0 0 1.5px var(--ink); border-radius: 6px; background-color: rgba(45, 63, 53, 0.16) !important; }
 .empty-add.cell-selected { border: 1.5px solid var(--ink); background: var(--fill); color: var(--ink); }
 
 /* ===== 18.11: повторювані події, перетягування й тривалість ===== */
@@ -1990,13 +1991,13 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
   border: 0;
   border-radius: 999px;
   background: var(--fill);
-  color: #b3261e;
+  color: #9E2A22;
   font: inherit;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
-.scope-ask-btn:hover { background: rgba(118, 118, 128, 0.2); }
+.scope-ask-btn:hover { background: rgba(45, 63, 53, 0.2); }
 
 /* Вікно події повторюваної події: «змінити — лише цю / цю й наступні / усі» */
 .scope-pick { display: flex; flex-direction: column; gap: 6px; }
@@ -2030,8 +2031,8 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
   top: -9px;
   padding: 2px 7px;
   border-radius: 999px;
-  background: #f6e3db;
-  color: #9a4a2c;
+  background: #D3E7F3;
+  color: #1B5E89;
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -2058,7 +2059,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
   font-weight: 600;
   cursor: pointer;
 }
-.quick-type:hover { background: rgba(118, 118, 128, 0.2); }
+.quick-type:hover { background: rgba(45, 63, 53, 0.2); }
 .quick-type.on { background: var(--ink); color: #fff; }
 .quick-type-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .quick-type.on .quick-type-dot { box-shadow: 0 0 0 1.5px #fff; }
@@ -2077,7 +2078,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
   text-align: left;
   cursor: pointer;
 }
-.suggest-row + .suggest-row { border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.suggest-row + .suggest-row { border-top: 1px solid rgba(45, 63, 53, 0.12); }
 .suggest-row:hover { background: var(--fill); }
 .suggest-tile { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; flex: none; }
 .suggest-name { font-size: 14px; font-weight: 600; color: var(--ink); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2152,7 +2153,7 @@ main.with-food { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap
 .event-view.keys-help { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 360px; }
 .keys-list { margin: 0; display: flex; flex-direction: column; }
 .keys-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
-.keys-row + .keys-row { border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.keys-row + .keys-row { border-top: 1px solid rgba(45, 63, 53, 0.12); }
 .keys-row dt { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
 .keys-row dd { margin: 0; font-size: 12px; color: var(--ink); text-align: right; }
 kbd {
@@ -2183,11 +2184,11 @@ kbd { white-space: nowrap; }
 .event.google-event {
   background: #fff;
   color: var(--ink);
-  border: 1.5px dashed rgba(60, 60, 67, 0.45);
+  border: 1.5px dashed rgba(45, 63, 53, 0.45);
   box-sizing: border-box;
 }
 .event.google-event.short { background-image: none; }
-.pill.allday-text.google-pill { background: #fff; border: 1.5px dashed rgba(60, 60, 67, 0.45); margin-bottom: 2px; }
+.pill.allday-text.google-pill { background: #fff; border: 1.5px dashed rgba(45, 63, 53, 0.45); margin-bottom: 2px; }
 /* Своя подія, що перетинається з Google: крапка 8 кольору now у правому верхньому куті з білою обводкою */
 .event .ev-clash {
   position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%;
@@ -2195,7 +2196,7 @@ kbd { white-space: nowrap; }
 }
 /* Плитка Google (короткий перегляд, список дня): біла з пунктиром, літера G 13/700 */
 .google-tile {
-  background: #fff; color: var(--ink); border: 1.5px dashed rgba(60, 60, 67, 0.45); box-sizing: border-box;
+  background: #fff; color: var(--ink); border: 1.5px dashed rgba(45, 63, 53, 0.45); box-sizing: border-box;
   font-size: 13px; font-weight: 700; display: inline-grid; place-items: center;
 }
 .muted-row { color: var(--muted) !important; }
@@ -2211,7 +2212,7 @@ kbd { white-space: nowrap; }
 .google-dialog .actions { padding-top: 0; }
 /* Онбординг, крок Google: поле адреси */
 .onb-input {
-  width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px;
+  width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px;
   background: #fff; font: inherit; font-size: 12px; color: var(--ink);
 }
 .onb-input:focus { outline: none; border: 1px solid var(--ink); }
@@ -2221,7 +2222,7 @@ kbd { white-space: nowrap; }
 .google-dialog .field { display: flex; flex-direction: column; gap: 6px; }
 .google-dialog .field > span { font-size: 12px; font-weight: 600; color: var(--ink); }
 .google-dialog .field input {
-  height: 44px; box-sizing: border-box; padding: 0 12px; border: 0.5px solid rgba(60, 60, 67, 0.18); border-radius: 12px;
+  height: 44px; box-sizing: border-box; padding: 0 12px; border: 0.5px solid rgba(45, 63, 53, 0.18); border-radius: 12px;
   background: #fff; font: inherit; font-size: 12px; color: var(--ink);
 }
 .google-dialog .field input:focus { outline: none; border: 1px solid var(--ink); }
@@ -2257,7 +2258,7 @@ kbd { white-space: nowrap; }
 .field-x { position: relative; }
 .field-x input { padding-right: 44px; }
 .x20 { width: 20px; height: 20px; flex: none; padding: 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-.x20:hover { background: rgba(118, 118, 128, 0.2); }
+.x20:hover { background: rgba(45, 63, 53, 0.2); }
 .field-x .x20 { position: absolute; right: 12px; top: 12px; }
 
 /* Плитка модуля з іконкою для подій поза сіткою: 24 (список, поле) і 16 (рядок задачі) */
@@ -2296,13 +2297,13 @@ kbd { white-space: nowrap; }
 .tasks-missing { margin: 0; }
 .task-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .task-row { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
-.task-row + .task-row { border-top: 1px solid rgba(60, 60, 67, 0.12); }
-.task-row:hover, .task-row.menu-open { margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 12px; background: rgba(118, 118, 128, 0.08); }
+.task-row + .task-row { border-top: 1px solid rgba(45, 63, 53, 0.12); }
+.task-row:hover, .task-row.menu-open { margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 12px; background: rgba(45, 63, 53, 0.08); }
 .task-row:hover + .task-row, .task-row.menu-open + .task-row, .task-row + .task-row:hover, .task-row + .task-row.menu-open { border-top-color: transparent; }
 /* Позначка 18: радіус 5, обводка 1.5; зроблено — ink з білою галочкою 12 */
 .task-check {
   flex: none; width: 18px; height: 18px; margin-top: 1px; box-sizing: border-box; padding: 0; border-radius: 5px; cursor: pointer;
-  border: 1.5px solid rgba(60, 60, 67, 0.29); background: #fff; color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid rgba(45, 63, 53, 0.29); background: #fff; color: #fff; display: inline-flex; align-items: center; justify-content: center;
 }
 .task-check.on { border: 0; background: var(--ink); }
 .task-check.ghost { opacity: 0.4; cursor: default; }
@@ -2312,7 +2313,7 @@ kbd { white-space: nowrap; }
 .task-title-input { height: 32px; margin: -6px 0 -2px; padding: 0 8px; border: 1px solid var(--ink); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; font-weight: 600; outline: none; }
 .task-meta { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; line-height: 1.25; color: var(--muted); }
 .task-meta-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.task-meta.late { color: var(--now-text, #9a4a2c); }
+.task-meta.late { color: var(--now-text, #9E2A22); }
 .task-day-edit { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
 .task-day-edit input { height: 40px; padding: 0 10px; border: 0.5px solid var(--sep); border-radius: 12px; background: #fff; font: inherit; font-size: 12px; }
 .task-text .ev-picker-list { margin-top: 4px; }
@@ -2325,12 +2326,12 @@ kbd { white-space: nowrap; }
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.12), 0 0 0 0.5px var(--sep);
 }
 .task-menu button { width: 100%; height: 40px; padding: 0 14px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; }
-.task-menu button:hover { background: rgba(118, 118, 128, 0.08); }
-.task-menu button.danger { color: var(--danger-text, #b3261e); }
-.task-menu hr { margin: 4px 0; border: 0; border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.task-menu button:hover { background: rgba(45, 63, 53, 0.08); }
+.task-menu button.danger { color: var(--danger-text, #9E2A22); }
+.task-menu hr { margin: 4px 0; border: 0; border-top: 1px solid rgba(45, 63, 53, 0.12); }
 
 /* Чекліст у короткому перегляді: лінія, «задачі» 12/600, рядки 32 (позначка 18, текст 12/500), «×» 20 — відвʼязати */
-.checklist { display: flex; flex-direction: column; padding-top: 12px; border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.checklist { display: flex; flex-direction: column; padding-top: 12px; border-top: 1px solid rgba(45, 63, 53, 0.12); }
 .checklist.empty { padding-top: 0; border-top: 0; }
 .checklist h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--ink); }
 .cl-row { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 12px; font-weight: 500; line-height: 1.25; }
@@ -2338,7 +2339,7 @@ kbd { white-space: nowrap; }
 .cl-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .cl-row.done .cl-text { color: var(--muted); text-decoration: line-through; }
 .cl-unlink { opacity: 0; }
-.cl-row:hover { margin: 0 -8px; padding: 0 8px; border-radius: 8px; background: rgba(118, 118, 128, 0.08); }
+.cl-row:hover { margin: 0 -8px; padding: 0 8px; border-radius: 8px; background: rgba(45, 63, 53, 0.08); }
 .cl-row:hover .cl-unlink, .cl-unlink:focus-visible { opacity: 1; }
 @media (hover: none) { .cl-unlink { opacity: 1; } }
 .cl-input { flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--ink); border-radius: 12px; background: #fff; font: inherit; font-size: 12px; outline: none; }
@@ -2373,20 +2374,20 @@ kbd { white-space: nowrap; }
 .lp-month { margin-top: 12px; }
 .lp-month:first-child { margin-top: 0; }
 .lp-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 8px; border-radius: 12px; margin: 0 -8px; }
-.lp-row:hover { background: rgba(118, 118, 128, 0.08); }
+.lp-row:hover { background: rgba(45, 63, 53, 0.08); }
 .lp-tile { flex: none; width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
 .lp-tile svg { fill: currentColor; }
 .lp-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .lp-t b { font-size: 14px; font-weight: 600; }
 .lp-t span { font-size: 12px; color: var(--muted); }
-.lp-t span.late { color: #9a4a2c; }
+.lp-t span.late { color: #9E2A22; }
 .lp-row.done .lp-t b { text-decoration: line-through; color: var(--muted); font-weight: 500; }
 .lp-row .task-check { flex: none; margin: 0 3px; }
 .lp-done {
   flex: none; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--fill);
   font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
 }
-.lp-done:hover { background: rgba(118, 118, 128, 0.2); }
+.lp-done:hover { background: rgba(45, 63, 53, 0.2); }
 .lp-done svg { fill: currentColor; }
 .lp-empty { margin: 0; font-size: 12px; color: var(--muted); }
 .lp-tab {
@@ -2424,10 +2425,10 @@ kbd { white-space: nowrap; }
 .bday-names { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 4px; }
 .bday-name {
   display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 8px; border: 0; border-radius: 8px;
-  background: #1340B8; color: #FFF8EC; font-size: 11px; font-weight: 700; line-height: 1.2; text-align: left; cursor: pointer;
+  background: #601A00; color: #FFA9A5; font-size: 11px; font-weight: 700; line-height: 1.2; text-align: left; cursor: pointer;
 }
 .bday-name small { font-size: 10px; font-weight: 500; opacity: 0.8; }
-.bday-name:hover { background: #0f349a; }
+.bday-name:hover { background: #4A1400; }
 
 /* Стікери дня (22.11; 23.11 — коти з колажу власниці, public/stickers): наліпки (Stickers.tsx) з білою обводкою 1.5, без тіні, нахил −7…7°.
    Натискання на шапку дня (усю область над «весь день») — картка вибору 290 (біла, радіус 16, тінь випадного списку):
@@ -2436,7 +2437,7 @@ kbd { white-space: nowrap; }
    (52, при 3+ — 40, накладаються на −10). */
 .day-head { position: relative; }
 .day-head-btn { position: absolute; inset: 0; z-index: 1; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 12px 12px 0 0; }
-.day-head-btn:hover { background: rgba(118, 118, 128, 0.06); }
+.day-head-btn:hover { background: rgba(45, 63, 53, 0.06); }
 .day-stickers { position: absolute; z-index: 2; top: 4px; right: 4px; display: flex; pointer-events: none; }
 .day-stickers .sticker + .sticker { margin-left: -10px; }
 .sticker { display: inline-block; flex: none; }
@@ -2446,22 +2447,22 @@ kbd { white-space: nowrap; }
 }
 .sticker-pop {
   position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; width: 290px; padding: 12px; border-radius: 16px;
-  background: #fff; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(60, 60, 67, 0.18);
+  background: #fff; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(45, 63, 53, 0.18);
   display: flex; flex-direction: column; gap: 8px;
 }
 .sticker-pop-title { margin: 0; font-size: 11px; font-weight: 600; color: var(--muted); }
 .sticker-grid { display: grid; grid-template-columns: repeat(5, 52px); gap: 2px; }
 .sticker-opt { width: 52px; height: 52px; padding: 0; border: 1.5px solid transparent; border-radius: 12px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.sticker-opt:hover { background: rgba(118, 118, 128, 0.08); }
+.sticker-opt:hover { background: rgba(45, 63, 53, 0.08); }
 .sticker-opt.on { background: var(--fill); border-color: var(--ink); }
-.sticker-clear { align-self: flex-start; height: 24px; color: #b3261e; }
+.sticker-clear { align-self: flex-start; height: 24px; color: #9E2A22; }
 /* Стікери не перекривають позначку «сьогодні» (23.11): рядок із числом — над стікерами, натискання проходять до шапки */
 .day-head .num-line, .day-head .dow { position: relative; z-index: 3; pointer-events: none; }
 
 /* ===== 23.11: форма додавання з календаря у два кроки (макет погоджено в чаті) ===== */
 
 /* Виділена клітинка й діапазон мишею — прямокутник рівно по лініях сітки: від лінії початку до лінії кінця,
-   від межі до межі колонки, без заокруглення; сірий rgba(118,118,128,.24) або колір модуля, обводка 1.5 ink */
+   від межі до межі колонки, без заокруглення; сірий rgba(45, 63, 53,.24) або колір модуля, обводка 1.5 ink */
 .cell-selected-block.cell-rect { left: -0.5px; right: 0; border-radius: 0; }
 
 /* Плитка типу: 24 (радіус 6, іконка 13), мала 20 (іконка 11), сіра fill — для «+» */
@@ -2470,7 +2471,7 @@ kbd { white-space: nowrap; }
 .qf-tile.fill { background: var(--fill); color: var(--ink); }
 
 /* Крок 1 — перелік «що створити»: картка 300 поруч із клітинкою (телефон — знизу); угорі день 16 bold і час 12 muted,
-   «×» 30; рядки 40 (радіус 10, плитка 24, назва 14/600), наведення rgba(118,118,128,.08); під лінією — «швидке нагадування» */
+   «×» 30; рядки 40 (радіус 10, плитка 24, назва 14/600), наведення rgba(45, 63, 53,.08); під лінією — «швидке нагадування» */
 .event-view.quick-pick { width: 300px; padding: 20px 8px 12px; gap: 0; }
 .quick-pick-head { display: flex; align-items: flex-start; gap: 12px; padding: 0 12px 12px; }
 .quick-pick-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -2479,11 +2480,11 @@ kbd { white-space: nowrap; }
   height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ink);
   font: inherit; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
 }
-.quick-pick-row:focus-visible { background: rgba(118, 118, 128, 0.08); outline: none; }
-@media (hover: hover) { .quick-pick-row:hover { background: rgba(118, 118, 128, 0.08); } }
-.quick-pick-sep { height: 1px; background: rgba(60, 60, 67, 0.12); margin: 8px 12px; }
+.quick-pick-row:focus-visible { background: rgba(45, 63, 53, 0.08); outline: none; }
+@media (hover: hover) { .quick-pick-row:hover { background: rgba(45, 63, 53, 0.08); } }
+.quick-pick-sep { height: 1px; background: rgba(45, 63, 53, 0.12); margin: 8px 12px; }
 .quick-pick-fast { height: 40px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 12px; cursor: text; }
-@media (hover: hover) { .quick-pick-fast:hover { background: rgba(118, 118, 128, 0.08); } }
+@media (hover: hover) { .quick-pick-fast:hover { background: rgba(45, 63, 53, 0.08); } }
 .quick-pick-fast.on, .quick-pick-fast:focus-within { background: transparent; box-shadow: inset 0 0 0 1px var(--ink); }
 .quick-pick-fast input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; font-size: 14px; font-weight: 500; }
 .quick-pick-fast input:focus-visible { outline: none; }
@@ -2499,7 +2500,7 @@ kbd { white-space: nowrap; }
   height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: 999px; background: var(--fill); color: var(--ink);
   font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;
 }
-.qf-type:hover, .qf-type.open { background: rgba(118, 118, 128, 0.2); }
+.qf-type:hover, .qf-type.open { background: rgba(45, 63, 53, 0.2); }
 .qf-chev { color: var(--muted); }
 .qf-menu {
   position: absolute; left: 0; top: 36px; z-index: 6; width: 220px; padding: 6px; background: #fff; border-radius: 12px;
@@ -2509,21 +2510,21 @@ kbd { white-space: nowrap; }
   height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ink);
   font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 10px; text-align: left;
 }
-@media (hover: hover) { .qf-menu-row:hover { background: rgba(118, 118, 128, 0.08); } }
+@media (hover: hover) { .qf-menu-row:hover { background: rgba(45, 63, 53, 0.08); } }
 .qf-menu-row.on { background: var(--fill); }
 .qf-menu-check { margin-left: auto; }
 
 /* Назва — на 24 нижче капсули, 20 bold, без рамки, лише лінія знизу (наведення темніша, фокус — 1.5 ink) */
 .qf-title {
-  margin-top: 8px; width: 100%; height: 40px; padding: 0 0 6px; border: 0; border-bottom: 1px solid rgba(60, 60, 67, 0.18);
+  margin-top: 8px; width: 100%; height: 40px; padding: 0 0 6px; border: 0; border-bottom: 1px solid rgba(45, 63, 53, 0.18);
   border-radius: 0; background: transparent; font-size: 20px; font-weight: 700; color: var(--ink); outline: none;
 }
-.qf-title::placeholder { color: rgba(60, 60, 67, 0.35); }
-.qf-title:hover { border-bottom-color: rgba(60, 60, 67, 0.29); }
+.qf-title::placeholder { color: rgba(45, 63, 53, 0.35); }
+.qf-title:hover { border-bottom-color: rgba(45, 63, 53, 0.29); }
 .qf-title:focus, .qf-title:focus-visible { outline: none; border-bottom-color: var(--ink); box-shadow: 0 0.5px 0 var(--ink); }
 
 /* Поля «підпис — значення» у стилі Notion: підписи 128 зліва 12/600 muted, значення 14/500 праворуч; рядки 32 через 8.
-   Значення виглядають як текст (відступи 0 8, радіус 8), наведення — rgba(118,118,128,.08), редагування — біле з обводкою 1 ink. */
+   Значення виглядають як текст (відступи 0 8, радіус 8), наведення — rgba(45, 63, 53,.08), редагування — біле з обводкою 1 ink. */
 .qf-grid { margin-top: 4px; display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: 0; row-gap: 8px; align-items: center; }
 .qf-k { font-size: 12px; font-weight: 600; color: var(--muted); align-self: start; line-height: 32px; }
 .qf-v { display: flex; align-items: center; gap: 2px; min-width: 0; margin-left: -8px; }
@@ -2531,7 +2532,7 @@ kbd { white-space: nowrap; }
   position: relative; height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; background: transparent;
   color: var(--ink); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; white-space: nowrap; cursor: pointer; outline: none;
 }
-@media (hover: hover) { .qf-prop:hover { background: rgba(118, 118, 128, 0.08); } }
+@media (hover: hover) { .qf-prop:hover { background: rgba(45, 63, 53, 0.08); } }
 .qf-prop:focus, .qf-prop:focus-within, .qf-prop:focus-visible { background: #fff; border-color: var(--ink); outline: none; }
 .qf-prop.empty { color: var(--muted); font-weight: 400; }
 .qf-date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; }
@@ -2551,16 +2552,16 @@ kbd { white-space: nowrap; }
    впритул до дня, до часу — більший відступ */
 .qf-check { height: 20px; margin: -10px 0 6px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ink); cursor: pointer; justify-self: start; position: relative; }
 .qf-check input { position: absolute; opacity: 0; width: 14px; height: 14px; margin: 0; }
-.qf-box { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid rgba(60, 60, 67, 0.29); background: #fff; color: transparent; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.qf-box { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid rgba(45, 63, 53, 0.29); background: #fff; color: transparent; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
 .qf-check input:checked + .qf-box { background: var(--ink); border-color: var(--ink); color: #fff; }
 .qf-check input:focus-visible + .qf-box { outline: 3px solid rgba(0, 0, 0, 0.45); outline-offset: 1px; }
 .qf-check.locked { cursor: default; }
 
 /* Кнопки вікна: висота 42 у всіх вікнах (бічна панель, швидке вікно, телефон).
-   У швидкому вікні — лінія rgba(60,60,67,.12) над кнопками: від полів до лінії 28, від лінії до кнопок 16, знизу 20 */
+   У швидкому вікні — лінія rgba(45, 63, 53,.12) над кнопками: від полів до лінії 28, від лінії до кнопок 16, знизу 20 */
 .dish-dialog .actions .btn, .quick-overlay .quick-dialog .actions .btn { height: 42px; }
 .dish-dialog .actions .text-danger { height: 42px; }
-.quick-overlay .quick-dialog .actions { margin: 12px -20px 0; margin-top: auto; padding: 16px 20px 20px; border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.quick-overlay .quick-dialog .actions { margin: 12px -20px 0; margin-top: auto; padding: 16px 20px 20px; border-top: 1px solid rgba(45, 63, 53, 0.12); }
 .quick-overlay .quick-dialog > .qf-grid + .actions, .quick-overlay .quick-dialog > .error + .actions { margin-top: 12px; }
 
 /* ===== 23.11 (після обіду): дрібні правки власниці ===== */
@@ -2569,12 +2570,12 @@ kbd { white-space: nowrap; }
 .cell-hover { position: absolute; left: -0.5px; right: 0; background: var(--fill); pointer-events: none; z-index: 0; }
 
 /* Праве меню відкрите: панель — окрема біла картка (радіус 24, тінь картки), іконки лишаються поза нею праворуч за 8;
-   обрана іконка — біле коло 40 (ink) з зеленою смугою 2 × 32 (#7aa876) ліворуч, між карткою й колом */
+   обрана іконка — біле коло 40 (ink) з зеленою смугою 2 × 32 (#6FA35A) ліворуч, між карткою й колом */
 .side.open { width: 386px; justify-content: flex-end; gap: 8px; overflow: visible; background: transparent; box-shadow: none; transition: none; }
 .side.open .assistant-dock.dialog { width: 338px; height: 100%; background: var(--card); border-radius: 24px; box-shadow: var(--shadow-card); }
 .side.open .side-rail { flex: none; width: 40px; }
 .side.open .rail-btn.on { position: relative; background: #fff; color: var(--ink); }
-.side.open .rail-btn.on::before { content: ''; position: absolute; left: -8px; top: 4px; bottom: 4px; width: 2px; border-radius: 1px; background: #7aa876; }
+.side.open .rail-btn.on::before { content: ''; position: absolute; left: -8px; top: 4px; bottom: 4px; width: 2px; border-radius: 1px; background: #6FA35A; }
 .app.side-open > main, .app.side-open > .notice { margin-right: 406px; }
 
 /* Без тіней на кнопках: основна чорна, капсула «‹ Сьогодні ›», кола пошуку й акаунта, «Сьогодні» на телефоні,
@@ -2610,7 +2611,7 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
    обраний — тло fill радіус 10; «своє нагадування» — поле без рамки в тому самому рядку */
 .qf-list { display: flex; flex-direction: column; gap: 2px; margin: 0 -8px; }
 .qf-list-row { position: relative; min-height: 44px; padding: 6px 8px; border-radius: 10px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
-@media (hover: hover) { .qf-list-row:hover { background: rgba(118, 118, 128, 0.08); } }
+@media (hover: hover) { .qf-list-row:hover { background: rgba(45, 63, 53, 0.08); } }
 .qf-list-row.on { background: var(--fill); }
 .qf-list-row .radio-input { position: absolute; opacity: 0; pointer-events: none; }
 .qf-list-text { display: flex; flex-direction: column; gap: 2px; font-size: 14px; font-weight: 500; line-height: 1.25; min-width: 0; }
@@ -2638,11 +2639,11 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
 .lp-row { position: relative; align-items: flex-start; min-height: 0; padding: 10px 8px; }
 .lp-row .task-check { margin: 1px 0 0; }
 .lp-meta { display: flex; align-items: center; gap: 6px; }
-.lp-t span.lp-meta.late { color: #9a4a2c; }
+.lp-t span.lp-meta.late { color: #9E2A22; }
 .lp-tile.sm { width: 16px; height: 16px; border-radius: 4px; }
 .lp-row .task-more { margin-top: -6px; }
 .lp-row:hover .task-more, .lp-row.menu-open .task-more { opacity: 1; }
-.lp-row.menu-open { background: rgba(118, 118, 128, 0.08); }
+.lp-row.menu-open { background: rgba(45, 63, 53, 0.08); }
 .lp-row .task-menu { top: 36px; right: 8px; }
 .qf-title.tasks-line { margin-top: 0; }
 .tasks-dialog .lp-top { margin-bottom: 0; }
@@ -2652,7 +2653,7 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
 .task-menu button svg { flex: none; }
 /* Нова задача (23.11) — як незаповнений рядок задачі: порожня позначка 18 (напівпрозора), поле без рамки 14/600,
    підказка «нова задача» muted; лінія під рядком, як між задачами */
-.task-row.task-new { align-items: flex-start; border-bottom: 1px solid rgba(60, 60, 67, 0.12); }
+.task-row.task-new { align-items: flex-start; border-bottom: 1px solid rgba(45, 63, 53, 0.12); }
 .task-row.task-new:hover { margin: 0; padding-left: 0; padding-right: 0; border-radius: 0; background: transparent; }
 .task-new .task-check { margin-top: 1px; }
 .task-new-input { flex: 1; min-width: 0; height: 20px; padding: 0; border: 0; outline: none; background: transparent; font-size: 14px; font-weight: 600; color: var(--ink); }
@@ -2764,7 +2765,7 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
 .period-dish-head:hover { background: rgba(0, 0, 0, 0.08); }
 .period-dish:not(.with-photo) .period-dish-head:hover { background: rgba(0, 0, 0, 0.04); }
 
-/* Куди ляже страва: година / весь період — прямокутник по лініях сітки, #a3c6a0 на 28 % з обводкою 1.5 ink,
+/* Куди ляже страва: година / весь період — прямокутник по лініях сітки, #B2DD9E на 28 % з обводкою 1.5 ink,
    угорі час 11/600; смуга групи — уся клітинка смуги з тією ж обводкою */
 .drop-zone {
   position: absolute; left: -0.5px; right: 0; z-index: 3; pointer-events: none; box-sizing: border-box;
@@ -2780,7 +2781,7 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
 .period-drop {
   position: absolute; top: 0; right: 0; bottom: 0; width: 28px; z-index: 5; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(118, 118, 128, 0.16); border-left: 1.5px dashed rgba(60, 60, 67, 0.45);
+  background: rgba(45, 63, 53, 0.16); border-left: 1.5px dashed rgba(45, 63, 53, 0.45);
 }
 .period-drop span {
   writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 600; color: var(--muted);
@@ -2799,7 +2800,7 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
    (30 % з білим, наведення 42 %), радіус 12, відступи 10 / 12, між рядками 4; позначка 18 на білому;
    під назвою — біла капсула 18 «нагадування» з іконкою модуля 10 (11/600 ink) і день 12 muted (прострочене — now-text). */
 .lp-top .lp-title { flex: 1; min-width: 0; margin: 0; }
-.lp-hist.on { background: rgba(118, 118, 128, 0.24); }
+.lp-hist.on { background: rgba(45, 63, 53, 0.24); }
 /* 25.11: розділення задач за датою — підписи 12/600 muted («сьогодні, 25 листопада», «завтра, …», «пт, 28 листопада»,
    «без дня», «виконано»), від попередньої групи 16, до рядків 4 */
 .task-list .task-group { list-style: none; margin: 16px 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -2826,15 +2827,15 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
 /* 26.11 — модалка страви: «Видалити» — кошиком у заголовку (кругла fill 30, кошик 14, як у короткому перегляді).
    Перше натискання — капсула 30 «Видалити» danger-text 12/600 на тому самому місці; друге — видаляє. */
 .head-delete { cursor: pointer; }
-.head-delete:hover { background: rgba(118, 118, 128, 0.2); }
+.head-delete:hover { background: rgba(45, 63, 53, 0.2); }
 .head-delete svg { fill: currentColor; }
-.head-delete.armed { width: auto; gap: 6px; padding: 0 12px 0 10px; color: #b3261e; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.head-delete.armed { width: auto; gap: 6px; padding: 0 12px 0 10px; color: #9E2A22; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .qf-head .head-delete { margin-left: auto; }
 .qf-head .qf-head-check + .head-delete { margin-left: 0; }
 .qf-head .head-delete + .round-btn { margin-left: -4px; }  /* між кошиком і «×» — 8, як у короткому перегляді */
 /* 26.11 — список покупок з інгредієнтів у Telegram: мала капсула fill 28, 12/600, іконка «надіслати» 12 */
 .tg-share { align-self: flex-start; white-space: nowrap; height: 28px; margin-top: 8px; padding: 0 12px 0 10px; border: 0; border-radius: 999px; background: var(--fill); color: var(--ink); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.tg-share:hover { background: rgba(118, 118, 128, 0.2); }
+.tg-share:hover { background: rgba(45, 63, 53, 0.2); }
 .tg-share svg { fill: currentColor; }
 /* 26.11, вечір — «Надіслати список покупок»: капсула зі стрілкою 10 → меню 220 (як меню задачі) під нею:
    Telegram, Viber, WhatsApp, під лінією «Скопіювати список» */
@@ -2863,22 +2864,22 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
 .side, .side.open { transition: none; }
 
 /* 26.11: круглі кнопки-іконки 30 у вікнах (швидке вікно, бічна панель, короткий перегляд, перелік «що створити»,
-   пошук, міні-календар, картка страви, вікна на телефоні) — без сірої підкладки; наведення — rgba(118,118,128,.08);
+   пошук, міні-календар, картка страви, вікна на телефоні) — без сірої підкладки; наведення — rgba(45, 63, 53,.08);
    іконки 16 (були 12–14). Ліва панель і картка правого меню на ноутбуці — як раніше (fill, іконки 12–14).
    Підтвердження «Видалити» (капсула з текстом) лишається на fill, натиснутий кошик у короткому перегляді — ink. */
 .round-btn:where(:not(.big, .lp *, .side *)) { background: transparent; transition: background-color 0.15s; }
-.round-btn:where(:not(.big, .lp *, .side *)):hover { background: rgba(118, 118, 128, 0.08); }
+.round-btn:where(:not(.big, .lp *, .side *)):hover { background: rgba(45, 63, 53, 0.08); }
 .round-btn:where(:not(.big, .lp *, .side *)) svg { width: 16px; height: 16px; }
 .round-btn.head-delete.armed { background: var(--fill); }
 .round-btn.head-delete.armed svg { width: 14px; height: 14px; }
-.round-btn.head-delete.armed:hover { background: rgba(118, 118, 128, 0.2); }
+.round-btn.head-delete.armed:hover { background: rgba(45, 63, 53, 0.2); }
 @media (prefers-reduced-motion: reduce) { .round-btn { transition: none; } }
 /* 26.11 (13:18, правки власниці) — картка страви: перегляд без «Скасувати» / «Зберегти» (олівець 30 у заголовку — редагування).
    Розділи «опис» і «інгредієнти» (останній): заголовок 12/600 muted угорі (рядок 28; праворуч — «Надіслати покупки»),
    під ним текст 14/500 ink, інтервал 1.4; опис у перегляді — до 4 рядків, далі «Більше». */
 .dish-body { display: contents; }
 .head-edit { cursor: pointer; }
-.head-edit:hover { background: rgba(118, 118, 128, 0.2); }
+.head-edit:hover { background: rgba(45, 63, 53, 0.2); }
 .head-edit svg { fill: currentColor; }
 .dish-sec { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .dish-sec-head { min-height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -2892,7 +2893,7 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
 .dish-sec-head .tg-share { margin-top: 0; }
 .dish-sec-head .share-menu { top: 32px; left: auto; right: 0; }
 .dish-view-title { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
-.dish-link { max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--ink); text-decoration: underline; text-decoration-color: rgba(60, 60, 67, 0.29); text-underline-offset: 3px; }
+.dish-link { max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--ink); text-decoration: underline; text-decoration-color: rgba(45, 63, 53, 0.29); text-underline-offset: 3px; }
 
 /* 26.11: ліва панель «задачі» і картка правого меню — однакової ширини 340 (було 394 і 338).
    Ліва: картка 340 за 12 від краю, тиждень — margin-left 340. Права: картка 340 + 8 + іконки 40 = 388, тиждень — margin-right 408. */
@@ -2906,10 +2907,10 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
 .lp-remind .lp-meta > span { white-space: nowrap; }
 
 /* 26.11: кнопки-іконки в заголовку лівої панелі («історія», «‹») і картки правого меню («+», «Дублювати», «назад»,
-   олівець і кошик страви) — теж без сірої підкладки, іконки 16, наведення rgba(118,118,128,.08), як в інших вікнах.
-   Натиснута «історія» лишається з тлом rgba(118,118,128,.24). */
+   олівець і кошик страви) — теж без сірої підкладки, іконки 16, наведення rgba(45, 63, 53,.08), як в інших вікнах.
+   Натиснута «історія» лишається з тлом rgba(45, 63, 53,.24). */
 .round-btn:where(.lp-top *, .side .dialog-head *) { background: transparent; transition: background-color 0.15s; }
-.round-btn:where(.lp-top *, .side .dialog-head *):hover { background: rgba(118, 118, 128, 0.08); }
+.round-btn:where(.lp-top *, .side .dialog-head *):hover { background: rgba(45, 63, 53, 0.08); }
 .round-btn:where(.lp-top *, .side .dialog-head *) svg { width: 16px; height: 16px; }
 /* ===== 25.11: кроки онбордингу — у стилі форми календаря ===== */
 /* Вибір модулів, прийомів їжі й розділів улюбленця — рядки з позначкою 18, як перелік нагадувань ФОП у швидкому вікні:
@@ -2919,7 +2920,7 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
 .onb-check .qf-list-sub { line-height: 1.25; }
 .onb-check .mod-tile { flex: none; margin: -6px 0 -6px; }
 .onb-check.plain.on { background: transparent; }
-@media (hover: hover) { .onb-check.plain.on:hover { background: rgba(118, 118, 128, 0.08); } }
+@media (hover: hover) { .onb-check.plain.on:hover { background: rgba(45, 63, 53, 0.08); } }
 /* Поля «підпис — значення» (підписи 128 зліва 12/600 muted, значення 14/500, рядки 32 через 8) — ті самі .qf-grid / .qf-prop */
 .onb-grid { margin-top: 0; }
 .onb-grid.fop-form { overflow: visible; }
@@ -2930,27 +2931,27 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
 .qf-check.onb-check-14 { height: 32px; margin: 0; }
 /* Заняття: плитка-іконка 30 (радіус 8, іконка 16) зі стрілкою 12, назва 20/700 з лінією, «×» 30; між заняттями лінія */
 .onb-act { display: flex; flex-direction: column; gap: 12px; }
-.onb-act + .onb-act { padding-top: 20px; border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.onb-act + .onb-act { padding-top: 20px; border-top: 1px solid rgba(45, 63, 53, 0.12); }
 .onb-act .act-head { gap: 8px; align-items: flex-end; }
 .onb-act .act-head .round-btn { flex: none; margin-bottom: 6px; }
 .onb-act .icon-dd-btn { height: 40px; gap: 4px; padding-right: 4px; color: var(--muted); }
 .onb-act .icon-dd-tile { width: 30px; height: 30px; border-radius: 8px; color: var(--ink); }
 .onb-act .icon-dd-grid { top: 40px; }
 .qf-title.act-title { flex: 1; min-width: 0; margin-top: 0; }
-/* Розділи улюбленця: над кожним лінія rgba(60,60,67,.12), заголовок — рядок з позначкою (без тла), під ним поля; між ліками — лінія */
+/* Розділи улюбленця: над кожним лінія rgba(45, 63, 53,.12), заголовок — рядок з позначкою (без тла), під ним поля; між ліками — лінія */
 .onb-secs { display: flex; flex-direction: column; }
-.onb-sec { padding: 8px 0; border-top: 1px solid rgba(60, 60, 67, 0.12); }
-.onb-sec:last-child { border-bottom: 1px solid rgba(60, 60, 67, 0.12); }
+.onb-sec { padding: 8px 0; border-top: 1px solid rgba(45, 63, 53, 0.12); }
+.onb-sec:last-child { border-bottom: 1px solid rgba(45, 63, 53, 0.12); }
 .onb-sec > .onb-check { margin: 0 -8px; }
 .onb-sec-body { display: flex; flex-direction: column; gap: 12px; padding: 8px 0 8px; }
-.onb-item + .onb-item { padding-top: 12px; border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.onb-item + .onb-item { padding-top: 12px; border-top: 1px solid rgba(45, 63, 53, 0.12); }
 .onb-sec-body .text-add svg { fill: currentColor; }
 .onb-often { display: flex; align-items: center; gap: 8px; }
 .onb-often-chip { border: 0; cursor: pointer; }
-.onb-often-chip:hover { background: rgba(118, 118, 128, 0.2); }
+.onb-often-chip:hover { background: rgba(45, 63, 53, 0.2); }
 .onb-remove { grid-column: 1 / -1; height: 32px; font-size: 12px; }
 /* 25.11 (вечір): у перших трьох кроках (модулі, харчування, ФОП) — перемикачі 51 × 31 праворуч замість позначок;
-   рядок без тла (наведення — rgba(118,118,128,.08)), вирівняний по центру. ФОП «виплати іншим» — рядки 36: текст 14/500 і перемикач */
+   рядок без тла (наведення — rgba(45, 63, 53,.08)), вирівняний по центру. ФОП «виплати іншим» — рядки 36: текст 14/500 і перемикач */
 .onb-toggle { align-items: center; padding: 8px; }
 .onb-toggle .mod-tile { margin: 0; }
 .onb-toggle .qf-list-text { flex: 1; }
@@ -2982,7 +2983,7 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
    між рядками лінія separator-row. */
 .dish-sec-text { font-weight: 400; }
 .ingr-list { list-style: none; margin: 0; padding: 0; width: 100%; }
-.ingr-list li { min-height: 36px; padding: 8px 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 400; line-height: 1.3; color: var(--ink); border-bottom: 1px solid rgba(60, 60, 67, 0.12); box-sizing: border-box; }
+.ingr-list li { min-height: 36px; padding: 8px 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 400; line-height: 1.3; color: var(--ink); border-bottom: 1px solid rgba(45, 63, 53, 0.12); box-sizing: border-box; }
 .ingr-list li:last-child { border-bottom: 0; }
 .ingr-name { min-width: 0; overflow-wrap: anywhere; }
 .ingr-amount { flex: none; max-width: 45%; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -3009,7 +3010,7 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
   pointer-events: auto; position: relative; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 2px;
   width: 100%; padding: 10px 8px 8px; border: 0; background: transparent; color: var(--ink); text-align: center; cursor: pointer;
 }
-.period-head:hover { background: rgba(118, 118, 128, 0.08); }
+.period-head:hover { background: rgba(45, 63, 53, 0.08); }
 .period-title {
   font-size: 12px; font-weight: 600; line-height: 1.25; overflow-wrap: break-word; hyphens: auto;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -3022,7 +3023,7 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
    розтягнута на всю ширину колонки — від країв 20): одне — на всю ширину, два — по 62 % (друге з 38 %), три — по 46 %
    (з 0 / 27 / 54 %); радіус 6, тінь 0 4 12 (.16), видно 36 (на 10 вище смуги); нахил −2° (одне), −3° / 2.5° (два),
    −4° / −1° / 3° (три); права поверх лівої. Наведення — фото піднімається на 6 (0.15 с).
-   Без фото — #a3c6a0 на 45 %. Назва страви — вгорі фото (див. нижче) і в підказці при наведенні. */
+   Без фото — #B2DD9E на 45 %. Назва страви — вгорі фото (див. нижче) і в підказці при наведенні. */
 .group-cell { position: relative; }
 .period-stack {
   position: absolute; bottom: 0; left: 20px; right: 20px; z-index: 6; height: 64px;
@@ -3032,7 +3033,7 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
 .stack-cover {
   --r: 0deg; --y: 0px;
   pointer-events: auto; position: absolute; bottom: -8px; width: 100%; height: 44px; padding: 0; border: 0; border-radius: 6px;
-  background-color: color-mix(in srgb, #a3c6a0 45%, #fff); background-size: cover; background-position: center;
+  background-color: color-mix(in srgb, #B2DD9E 45%, #fff); background-size: cover; background-position: center;
   box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.16);
   display: flex; align-items: flex-start; justify-content: flex-start; color: #fff; cursor: pointer; text-align: left;
   transform-origin: 50% 100%; transform: translateY(var(--y)) rotate(var(--r)); transition: transform 0.15s;
@@ -3055,9 +3056,9 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
 .period-stack.n3 .stack-cover:nth-child(3) { left: 54%; --r: 3deg; z-index: 3; }
 @media (prefers-reduced-motion: reduce) { .stack-cover { transition: none; } }
 /* Куди ляже будь-яка картка (26.11): прямокутник кольору її модуля; «інше» — сірий */
-.drop-zone { background: color-mix(in srgb, var(--zone, #a3c6a0) 28%, transparent); }
-.drop-zone.period { background: color-mix(in srgb, var(--zone, #a3c6a0) 40%, transparent); }
-.drop-zone.neutral, .drop-zone.neutral.period { background: rgba(118, 118, 128, 0.24); }
+.drop-zone { background: color-mix(in srgb, var(--zone, #B2DD9E) 28%, transparent); }
+.drop-zone.period { background: color-mix(in srgb, var(--zone, #B2DD9E) 40%, transparent); }
+.drop-zone.neutral, .drop-zone.neutral.period { background: rgba(45, 63, 53, 0.24); }
 
 /* 26.11, ніч (правка власниці): на смузі групи є і стопка фото страв на весь період, і картки страв без точного
    часу — смуга росте: картки стоять над стопкою, знизу під стопку 40 (видимі 36 фото + 4), тож нічого не перекривається
@@ -3076,3 +3077,625 @@ textarea.qf-title { display: block; height: auto; min-height: 40px; padding: 6px
    смуги (видно 48), над смугою 36 фото виступають на 12, поверх рядка над нею (z-index 6) */
 .stack-cover { height: 56px; bottom: -8px; }
 .period-stack { height: 72px; }
+
+/* 27.11 (правки власниці): ліва панель «задачі» — біла підкладка до самого низу екрана (притиснута до лівого й нижнього
+   краю, заокруглений лише правий верхній кут 24). Унизу вкладки «задачі» — місячний календар: над ним лінія
+   rgba(45, 63, 53,.12), від лінії 16; той самий місяць, що й міні-календар під заголовком (назва 16 bold, круглі «‹ ›» 30,
+   дні 36, показаний тиждень — смуга fill); натискання на день — перехід до цього тижня. Список задач прокручується над ним. */
+.lp { bottom: 0; border-radius: 0 24px 0 0; padding-bottom: 16px; }
+.month-block { display: flex; flex-direction: column; gap: 8px; }
+.lp-month-cal { flex: none; }
+/* «‹ ›» місячного календаря в лівій панелі — як кнопки заголовка панелі: без підкладки, іконка 16, наведення hover */
+.round-btn:where(.lp-month-cal *) { background: transparent; transition: background-color 0.15s; }
+.round-btn:where(.lp-month-cal *):hover { background: rgba(45, 63, 53, 0.08); }
+.round-btn:where(.lp-month-cal *) svg { width: 16px; height: 16px; }
+
+/* 27.11 (правки власниці): місячний календар унизу лівої панелі — на сірому блоці (bg, радіус 20, відступи 12 / 16),
+   компактний і згортається. Заголовок 28: назва місяця 14/700 — кнопка зі стрілкою 10 muted (згорнутий — стрілка
+   вправо, видно лише заголовок), «‹ ›» 28 без підкладки. Дні недель 18 (10 muted), дні 28: число 12/600 у колі 22,
+   крапки модулів 3; показаний тиждень — біла смуга радіус 8, сьогодні — чорне коло. Стан — miy-kalendar:left-month. */
+.lp-cal { gap: 4px; padding: 12px 16px; border-radius: 20px; background: var(--bg); }
+.lp-cal.collapsed { padding-top: 10px; padding-bottom: 10px; }
+.lp-cal .month-picker-head { gap: 4px; min-height: 28px; }
+.lp-cal .month-picker-head h2 { font-size: 14px; }
+.month-toggle {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; margin-left: -8px; padding: 0 8px; border: 0;
+  border-radius: 8px; background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink);
+  cursor: pointer; transition: background-color 0.15s;
+}
+.month-toggle:hover { background: rgba(45, 63, 53, 0.08); }
+.month-toggle svg { fill: var(--muted); transition: transform 0.15s; }
+.lp-cal.collapsed .month-toggle svg { transform: rotate(-90deg); }
+.lp-cal .round-btn { width: 28px; height: 28px; }
+.lp-cal .round-btn:where(*) svg { width: 14px; height: 14px; }
+.lp-cal .month-dow { height: 18px; font-size: 10px; }
+.lp-cal .month-day { height: 28px; gap: 1px; }
+.lp-cal .month-day .month-num { width: 22px; height: 22px; font-size: 12px; }
+.lp-cal .month-marks { height: 3px; gap: 2px; }
+.lp-cal .month-marks span { width: 3px; height: 3px; }
+.lp-cal .month-day.shown { background: var(--card); }
+.lp-cal .month-grid .month-day.shown:nth-child(7n + 1) { border-radius: 8px 0 0 8px; }
+.lp-cal .month-grid .month-day.shown:nth-child(7n) { border-radius: 0 8px 8px 0; }
+@media (prefers-reduced-motion: reduce) { .month-toggle svg { transition: none; } }
+
+/* 27.11 (правка власниці): картка правого меню (асистент, страви) — без білого тла й тіні, вміст прямо на сторінці bg.
+   Бічних відступів картки більше немає (зліва 0, справа 12 до зеленої смуги обраної іконки), ширина вмісту та сама — 292;
+   картка 304 (була 340), панель 304 + 8 + іконки 40 = 352, тиждень — margin-right 372 (було 408): календар ширший на 36.
+   Від тижня до вмісту — 16, як від лівої панелі. Елементи, що були сірими на білій картці, стали білими на bg:
+   картки страв у бібліотеці (наведення — #fafafc), ваші повідомлення в асистенті, перелік доданого. */
+.side.open .assistant-dock.dialog { width: 304px; padding-left: 0; padding-right: 12px; background: transparent; box-shadow: none; border-radius: 0; }
+.side.open { width: 352px; }
+.app.side-open > main, .app.side-open > .notice { margin-right: 372px; }
+.side .food-row.card { background: var(--card); }
+.side .food-row.card:hover { background: #fafafc; }
+.side .chat-user, .side .chat-items { background: var(--card); }
+.side .chat-example:hover { background: rgba(45, 63, 53, 0.08); }
+.side .assistant-dock .actions { background: transparent; box-shadow: none; }
+
+/* 27.11 (правка власниці, за референсом картки «Ramp Stack»): обрана іконка правого меню — без зеленої смуги
+   (лишається біле коло 40). Відкрита картка правого меню — легкий кольоровий градієнт замість прозорого тла:
+   основа — теплий сірувато-бежевий #efebe7 зверху ліворуч → #f0ede4 → світло-лимонний #eef3a6 унизу праворуч,
+   плюс мʼякі світлі промені з правого верхнього кута (conic-gradient). Радіус 24, без тіні, тонка обводка 0.5.
+   Відступи вмісту 20 з боків (вміст той самий — 292): картка 332, панель 332 + 8 + 40 = 380, тиждень — margin-right 400. */
+.side.open .rail-btn.on::before { display: none; }
+.side.open .assistant-dock.dialog {
+  width: 332px; padding-left: 20px; padding-right: 20px; border-radius: 24px;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  background:
+    conic-gradient(from 200deg at 100% 0%,
+      rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, 0.45) 8deg, rgba(255, 255, 255, 0) 16deg,
+      rgba(255, 255, 255, 0.3) 24deg, rgba(255, 255, 255, 0) 34deg, rgba(255, 255, 255, 0.4) 42deg,
+      rgba(255, 255, 255, 0) 52deg, rgba(255, 255, 255, 0.25) 60deg, rgba(255, 255, 255, 0) 72deg),
+    radial-gradient(90% 60% at 100% 100%, rgba(232, 242, 120, 0.7) 0%, rgba(236, 243, 160, 0.35) 45%, rgba(236, 243, 160, 0) 75%),
+    linear-gradient(160deg, #efebe7 0%, #f0ede4 55%, #eef1c8 100%);
+}
+.side.open { width: 380px; }
+.app.side-open > main, .app.side-open > .notice { margin-right: 400px; }
+
+/* 27.11 (уточнення власниці): градієнт — на тлі всієї сторінки, а не на картці правого меню.
+   Тло сторінки: основа bg #f5f5f7, угорі ліворуч теплий сірувато-бежевий, унизу праворуч світло-лимонна пляма,
+   мʼякі світлі промені з правого верхнього кута; градієнт закріплений на екрані (не їде під час прокручування).
+   Картка правого меню знову прозора: вміст 292 без бічних відступів, справа 12, картка 304, тиждень — margin-right 372. */
+html, body, :root {
+  background-color: #f5f5f7;
+  background-image:
+    conic-gradient(from 200deg at 100% 0%,
+      rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, 0.5) 8deg, rgba(255, 255, 255, 0) 16deg,
+      rgba(255, 255, 255, 0.35) 24deg, rgba(255, 255, 255, 0) 34deg, rgba(255, 255, 255, 0.45) 42deg,
+      rgba(255, 255, 255, 0) 52deg, rgba(255, 255, 255, 0.3) 60deg, rgba(255, 255, 255, 0) 72deg),
+    radial-gradient(55% 70% at 100% 100%, rgba(232, 242, 120, 0.6) 0%, rgba(236, 243, 160, 0.3) 45%, rgba(236, 243, 160, 0) 80%),
+    radial-gradient(60% 60% at 0% 0%, rgba(236, 226, 222, 0.8) 0%, rgba(236, 226, 222, 0) 70%);
+  background-attachment: fixed;
+}
+.side.open .assistant-dock.dialog {
+  width: 304px; padding-left: 0; padding-right: 12px;
+  background: transparent; box-shadow: none; border-radius: 0;
+}
+.side.open { width: 352px; }
+.app.side-open > main, .app.side-open > .notice { margin-right: 372px; }
+
+/* 27.11 (правка власниці): градієнт тла сторінки — удвічі слабший (прозорість усіх плям і променів × 0.5):
+   бежева пляма .4, лимонна .3 → .15, промені .25 / .18 / .23 / .15. */
+html, body, :root {
+  background-image:
+    conic-gradient(from 200deg at 100% 0%,
+      rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, 0.25) 8deg, rgba(255, 255, 255, 0) 16deg,
+      rgba(255, 255, 255, 0.18) 24deg, rgba(255, 255, 255, 0) 34deg, rgba(255, 255, 255, 0.23) 42deg,
+      rgba(255, 255, 255, 0) 52deg, rgba(255, 255, 255, 0.15) 60deg, rgba(255, 255, 255, 0) 72deg),
+    radial-gradient(55% 70% at 100% 100%, rgba(232, 242, 120, 0.3) 0%, rgba(236, 243, 160, 0.15) 45%, rgba(236, 243, 160, 0) 80%),
+    radial-gradient(60% 60% at 0% 0%, rgba(236, 226, 222, 0.4) 0%, rgba(236, 226, 222, 0) 70%);
+}
+
+/* 27.11 — статистика звичок (макет власниці): третя іконка правого меню (три стовпчики), картка — прозора, як «асистент» і «страви».
+   Заголовок «статистика» і «+» (нове заняття); під ним за 4 — кнопка місяця 14/600 зі стрілкою 12 muted (меню 220 з 12 місяцями)
+   і «відмічено N з M» 12 muted. Таблиця: рядок заголовків — заняття 12/600 і «N з M» 11 muted, під ним лінія 2 ink;
+   рядки 26 з лінією rgba(45, 63, 53,.12): число й день 12 muted (сьогодні — 700), кола 16: відмічено — ink,
+   заплановано, але не відмічено — біле з контуром 1.5 ink, нічого не заплановано — сіре #e5e5ea. */
+.stats-dialog { gap: 12px; }
+.stats-dialog .st-month-row { position: relative; display: flex; align-items: center; gap: 8px; margin-top: -8px; }
+.st-month {
+  display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; margin-left: -8px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 0.15s;
+}
+.st-month svg { color: var(--muted); }
+.st-month:hover { background: rgba(45, 63, 53, 0.08); }
+.st-month.on { background: rgba(36, 136, 197, 0.12); }
+.st-sum { font-size: 12px; color: var(--muted); }
+.st-menu { left: -8px; right: auto; top: 32px; max-height: min(488px, 60vh); overflow-y: auto; }
+.st-menu button.on { background: rgba(36, 136, 197, 0.12); }
+.st-menu-t { flex: 1; }
+.st-empty { margin: 4px 0 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.st-head { display: flex; align-items: flex-end; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+.st-date { flex: none; width: 56px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.st-num { width: 18px; }
+.st-row.today .st-date { font-weight: 700; }
+.st-col { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.st-col b { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-col span { font-size: 11px; color: var(--muted); }
+.st-rows { flex: 1; min-height: 0; overflow-y: auto; margin-top: -12px; }
+.st-row { display: flex; align-items: center; height: 26px; border-bottom: 1px solid rgba(45, 63, 53, 0.12); }
+.st-cell { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.st-dot {
+  display: block; width: 16px; height: 16px; padding: 0; box-sizing: border-box; border-radius: 999px;
+  background: var(--card); border: 1.5px solid var(--ink); cursor: pointer;
+}
+.st-dot.done { background: var(--ink); }
+.st-dot.free { background: #e5e5ea; border-color: #e5e5ea; cursor: default; }
+button.st-dot:disabled { cursor: default; }
+button.st-dot:not(:disabled):hover { box-shadow: 0 0 0 3px rgba(45, 63, 53, 0.16); }
+.st-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 11px; color: var(--muted); }
+.st-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.st-legend .st-dot { width: 10px; height: 10px; cursor: default; }
+/* статистика: кнопка місяця без підкладки (картка обрізає все, що лівіше її краю) — як заголовок шапки:
+   стрілка muted, при наведенні й відкритому меню — ink; меню — від лівого краю картки */
+.st-month { padding: 0 4px 0 0; margin-left: 0; }
+.st-month:hover, .st-month.on { background: transparent; }
+.st-month:hover svg, .st-month.on svg { color: var(--ink); }
+.st-menu { left: 0; }
+
+/* 27.11 — нова палітра (варіант 1 з канвасу «мій календар — драфт у новій палітрі»): ink — green velvet #2D3F35,
+   muted #67695E, лінії й наведення — відтінки green velvet rgba(45,63,53,…), сірі блоки (--bg) і fill — блакитні
+   (#E5F1F8, rgba(36,136,197,.12)); тло сторінки (--page) й градієнт — без змін. Модулі — у src/types.ts:
+   харчування mint chip #B2DD9E, ФОП pink guava #FFA9A5 (текст ox-blood #601A00), хобі hay stacks #EFCB84,
+   улюбленець pool at sunset #2488C5 (текст лимонний #F6D96B), «інше» — green velvet з текстом pink guava;
+   вітання — ox-blood #601A00 з іменами pink guava; «зараз» — синій #2488C5; danger — fire hydrant #D2423A / #9E2A22.
+   Коротка подія улюбленця й «іншої» — без білого висвітлення, щоб світлий текст читався. */
+.event.short[data-mod="pet"], .event.short[data-mod="other"] { background-image: none; }
+/* 27.11 (правка власниці): картка правого меню й календар рухаються разом і плавно.
+   Раніше календар стрибав одразу (margin-right 372 ↔ 60), а картка їхала окремо 0.2 с.
+   Тепер край календаря змінюється з тією самою тривалістю й кривою, що й картка (0.28 с, cubic-bezier(.32,.72,0,1) —
+   швидкий початок, мʼяка зупинка), і йде слідом за лівим краєм картки: обидва проходять ті самі 312 px.
+   Вміст картки, заїжджаючи під іконки, ще й гасне (до 0.2), щоб не обрізався різко. Тривалість у JS — useLeaving(…, 280). */
+.app > main, .app > .notice { transition: margin-right 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
+.side.open .assistant-dock.dialog { animation: sideCardIn2 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
+.side.closing .assistant-dock.dialog { animation: sideCardOut2 0.28s cubic-bezier(0.32, 0.72, 0, 1) forwards; pointer-events: none; }
+@keyframes sideCardIn2 {
+  from { transform: translateX(calc(100% + 8px)); clip-path: inset(0 calc(100% + 8px) 0 0 round 24px); opacity: 0.2; }
+  to { transform: none; clip-path: inset(0 0 0 0 round 24px); opacity: 1; }
+}
+@keyframes sideCardOut2 {
+  from { transform: none; clip-path: inset(0 0 0 0 round 24px); opacity: 1; }
+  to { transform: translateX(calc(100% + 8px)); clip-path: inset(0 calc(100% + 8px) 0 0 round 24px); opacity: 0.2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app > main, .app > .notice { transition: none; }
+  .side.open .assistant-dock.dialog, .side.closing .assistant-dock.dialog { animation: none; }
+}
+
+/* 27.11 (правка власниці): перемикання розділу у вже відкритій правій панелі (асистент, страви, статистика) —
+   новий розділ лише проявляється (прозорість 0 → 1, 0.2 с, ease-out), без виїзду з-під іконок і без зсуву календаря.
+   Відкриття панелі з закритого стану й закриття — як раніше (виїзд / заїзд 0.28 с разом із календарем). */
+.side.open.switched:not(.closing) .assistant-dock.dialog { animation: sideFadeIn 0.2s ease-out; }
+@keyframes sideFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .side.open.switched:not(.closing) .assistant-dock.dialog { animation: none; } }
+
+/* 27.11 (правка власниці за референсом сторінки Dia, яскравість −50 %): тло сторінки — майже біле #f7f7f8,
+   у нижніх кутах мʼяке рожево-персикове сяйво, у верхніх — ледь помітне бузково-блакитне; з нижніх кутів —
+   тонкі світлі промені віялом (лише біля кутів, далі зникають — маска). Усі плями й промені — удвічі слабші
+   за референс. Попередні плями (бежева й лимонна) замінено. Закріплено на екрані. */
+html, body, :root {
+  background-color: #f7f7f8;
+  background-image:
+    radial-gradient(38% 50% at 0% 100%, rgba(255, 150, 150, 0.34) 0%, rgba(255, 190, 170, 0.17) 45%, rgba(255, 210, 190, 0) 78%),
+    radial-gradient(38% 50% at 100% 100%, rgba(255, 140, 150, 0.34) 0%, rgba(255, 190, 175, 0.17) 45%, rgba(255, 210, 190, 0) 78%),
+    radial-gradient(34% 42% at 0% 0%, rgba(186, 198, 240, 0.24) 0%, rgba(205, 212, 245, 0.1) 50%, rgba(205, 212, 245, 0) 78%),
+    radial-gradient(34% 42% at 100% 0%, rgba(214, 200, 238, 0.22) 0%, rgba(228, 214, 240, 0.1) 50%, rgba(228, 214, 240, 0) 78%);
+  background-attachment: fixed;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    repeating-conic-gradient(from 0deg at 0% 100%, rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, 0.22) 1.5deg, rgba(255, 255, 255, 0) 4deg),
+    repeating-conic-gradient(from 0deg at 100% 100%, rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, 0.22) 1.5deg, rgba(255, 255, 255, 0) 4deg);
+  -webkit-mask-image: radial-gradient(40% 55% at 0% 100%, #000 0%, transparent 80%), radial-gradient(40% 55% at 100% 100%, #000 0%, transparent 80%);
+  mask-image: radial-gradient(40% 55% at 0% 100%, #000 0%, transparent 80%), radial-gradient(40% 55% at 100% 100%, #000 0%, transparent 80%);
+}
+
+/* 27.11 (правка власниці): заголовок шапки (дати тижня «23–29 листопада») — 28 замість 38;
+   від шапки до календаря — 32 замість 16 (ліва панель і праве меню починаються там само — --side-top у App.tsx). Лише ноутбук. */
+@media (min-width: 761px) {
+  .top .month-title { font-size: 28px; }
+  .app > .top { margin-bottom: 32px; } /* 27.11, пізніше: 48 від шапки до календаря (позначку «цей тиждень» прибрано) */
+}
+
+/* 27.11 (правки власниці, вечір):
+   1) праве меню починається по верху календаря — без відступу 24 зверху (і іконки, і картка);
+   2) статистика: без колонки днів — день і стан у підказці на колі; рядки 18 без ліній, кола 12; сьогодні — тло fill;
+   3) вітання (дні народження) у «весь день» — на всю ширину клітинки, кожне імʼя своїм рядком. */
+.side .side-rail, .side.open .assistant-dock.dialog { padding-top: 0; }
+.st-head { padding-bottom: 6px; }
+.st-rows { margin-top: -10px; }
+.st-row { height: 18px; border-bottom: 0; border-radius: 6px; }
+.st-row.today { background: rgba(36, 136, 197, 0.12); }
+.st-dot { width: 12px; height: 12px; }
+.st-legend { margin-top: 4px; }
+.bday-names { flex-direction: column; flex-wrap: nowrap; }
+.bday-name { display: flex; flex-wrap: wrap; width: 100%; box-sizing: border-box; column-gap: 6px; row-gap: 0; }
+/* 27.11 (правка власниці): статистика вирівняна по лівому краю — стовпчики занять 64 через 8 від лівого краю,
+   назва й «N з M» ліворуч, кола — під початком назви. */
+.st-head, .st-row { gap: 8px; }
+.st-col { flex: none; width: 64px; text-align: left; }
+.st-cell { flex: none; width: 64px; justify-content: flex-start; }
+
+/* 28.11 (правка власниці): розмиття з тла прибрано — без сяйва в кутах і променів, рівне тло #f7f7f8
+   (ноутбук і телефон). */
+html, body, :root { background-image: none; }
+body::before { content: none; }
+
+/* 28.11 (правки власниці): вигляд тижня.
+   1) Шапка дня: спершу число, за ним через 6 день тижня («23 Пн») в одному рядку по базовій лінії, позначка «сьогодні» —
+      у протилежному, правому краї клітинки; у вузькій колонці переходить під число праворуч.
+   2) Вертикальні лінії між днями продовжено вище за чорну лінію 2 ink — від початку чисел (верх рядка з числом, 14 від верху шапки).
+   3) Година — 48 (було 56): HOUR_PX у layout.ts і лінії годин у .day-col.
+   4) Виділена клітинка, діапазон мишею й «весь день» — однакові для всіх типів: тло rgba(45,63,53,.24), обводка 1.5 ink,
+      радіус 10 (було без заокруглення й кольором модуля); наведення на годину — теж радіус 10. */
+.day-head .num-line { align-items: baseline; gap: 6px; margin-top: 0; }
+.day-head .num-line .dow { font-size: 12px; font-weight: 600; }
+.day-head .today-badge { margin-left: auto; align-self: center; }
+.day-head::before {
+  content: ''; position: absolute; left: 0; top: 14px; bottom: 0; width: 0.5px;
+  background: var(--sep); pointer-events: none; z-index: 0;
+}
+.cell-selected-block.cell-rect { border-radius: 10px; }
+.allday-cell.cell-selected { border-radius: 10px; background-color: rgba(45, 63, 53, 0.24) !important; }
+.cell-hover { border-radius: 10px; }
+/* 28.11: з годиною 48 подія на годину — назва в один рядок з трикрапкою, щоб не налазила на час (довші — до 2 рядків) */
+.event.one-line .ev-title { -webkit-line-clamp: 1; line-clamp: 1; }
+/* 28.11 (правка власниці, пізніше): позначку «сьогодні» прибрано — замість неї чорне коло 10 у правому верхньому куті
+   шапки сьогоднішнього дня (14 від верху — на рівні верху чисел, 10 від правого краю), поверх стікерів; число — звичайне. */
+.today-dot {
+  position: absolute; top: 14px; right: 10px; z-index: 4; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--ink); pointer-events: none;
+}
+.day-head .num-line { flex-wrap: nowrap; } /* позначки більше немає — день тижня завжди в рядку з числом */
+
+/* 28.11 (правка власниці): ліва панель «задачі» — на всю висоту екрана (від верху до низу, притиснута до лівого краю,
+   правий верхній кут 24), внутрішні відступи 8 з усіх боків (були 20 / 24 / 16). Шапка календаря (дати тижня й кнопки)
+   зсувається праворуч так само, як тиждень: заголовок стоїть над сіткою, за 16 від панелі. Лише ноутбук. */
+@media (min-width: 761px) {
+  .lp { top: 0; bottom: 0; left: 0; padding: 8px; }
+  .app.left-open > .top { margin-left: 328px; }
+}
+/* 28.11 (правка власниці): заголовок «задачі» стоїть на одній лінії з датами тижня в шапці («23–29 листопада») —
+   відступ панелі зверху 33 (базова лінія обох заголовків — 58 від верху екрана); з боків і знизу — 8. */
+@media (min-width: 761px) {
+  .lp { padding-top: 33px; }
+}
+
+/* Страва у швидкому вікні (28.11): список збережених страв під назвою — рядки 48 (радіус 10, наведення як у переліку),
+   фото 40 радіус 8 (без фото — плитка харчування з іконкою 16), назва 14/600 в один рядок; до 5 рядків, далі прокрутка */
+.dish-choose { display: flex; flex-direction: column; gap: 2px; margin: 4px -8px 0; max-height: 252px; overflow-y: auto; }
+.dish-choose-row {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 8px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; flex: none;
+}
+.dish-choose-row:hover { background: rgba(118, 118, 128, 0.08); }
+.dish-choose-thumb { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; display: grid; place-items: center; flex: none; }
+.dish-choose-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dish-choose-row .food-fav { margin-right: 4px; }
+.dish-choose + .qf-grid { margin-top: 8px; padding-top: 12px; border-top: 1px solid rgba(60, 60, 67, 0.12); }
+/* 28.11 (правка власниці): язичок згорнутої лівої панелі «задачі» — угорі, на рівні дат тижня в шапці
+   (верх язичка — 33 від верху екрана, як верх «23–29 листопада»), а не на рівні сітки тижня. */
+@media (min-width: 761px) {
+  .lp-tab { top: 33px; }
+}
+/* 28.11 (правка власниці): язичок «задачі» трохи менший — 22 завширшки (було 28), текст 11 (було 12), стрілка 10,
+   відступи 8 / 8, між стрілкою й текстом 4 — від язичка до «23–29 листопада» тепер 10 (було 4). */
+@media (min-width: 761px) {
+  .lp-tab { width: 22px; padding: 8px 0; gap: 4px; }
+  .lp-tab svg { width: 10px; height: 10px; }
+  .lp-vt { font-size: 11px; }
+}
+/* 28.11 (правка власниці): минулі події приглушені лише на 5 % (було на 50 %) — прозорість 0.95, наведення — 1.
+   Так само картки в тижні, «весь день», картки й стопки фото «весь період» і рядки дня на телефоні. */
+.event.past, .pill.allday-text.past, .row-item.past, .period-dish.past, .period-card.past, .period-stack.past { opacity: 0.95; }
+.event.past:hover, .row-item.past:hover { opacity: 1; }
+
+/* 28.11 (прохання власниці): зведення тижня між шапкою й календарем — за макетом «трекер звичок і статистика», блок 1.
+   Лише те, що допомагає планувати (без статистики виконання). Ноутбук: блок темніший за тло — rgba(45,63,53,.06),
+   радіус 12, без тіні (правка власниці: не білий і менше заокруглення; було біле радіус 24 з тінню); підказки — білі радіус 8,
+   відступи 10 / 10 / 10 / 20, до сітки тижня 24; усе в один рядок, у вузькому тижні переноситься.
+   Ліворуч число справ e-UkraineHead 22 і «справ на тижні» 13/600; за 20 — модулі текстом через 14: крапка 8,
+   число 12/700, підпис 12/500 muted; праворуч підказки — капсули 36 через 6: підпис 12/500 muted,
+   значення 12/600 (найщільніший день, вільні вечори, без страв, дедлайн ФОП).
+   Телефон — один рядок з прокруткою без числа справ: модулі й білі капсули 36, до смуги днів 12. */
+.wsum {
+  display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap;
+  background: rgba(45, 63, 53, 0.06); border-radius: 12px; box-shadow: none;
+  padding: 10px 10px 10px 20px; margin-bottom: 24px; min-height: 56px; box-sizing: border-box;
+}
+.wsum-head { flex: none; display: flex; align-items: baseline; gap: 6px; }
+.wsum-total { font-family: 'e-UkraineHead', 'e-Ukraine', sans-serif; font-weight: 900; font-size: 22px; line-height: 1; letter-spacing: -0.035em; }
+.wsum-title { font-size: 13px; font-weight: 600; }
+.wsum-mods { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.wsum-mod { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.wsum-mod b { font-weight: 700; color: var(--ink); margin-left: 2px; }
+.wsum-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.wsum-chips { flex: 1 1 auto; min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.wsum-chip {
+  display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; box-sizing: border-box;
+  border-radius: 8px; background: var(--card); white-space: nowrap; flex: 0 1 auto; min-width: 0; max-width: 100%;
+}
+.wsum-k { flex: none; font-size: 12px; font-weight: 500; color: var(--muted); }
+.wsum-v { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 12px; font-weight: 600; }
+.wsum-v-name { max-width: 200px; }
+.wsum-v-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wsum-v-when { flex: none; font-weight: 500; color: var(--muted); }
+@media (max-width: 760px) {
+  .wsum {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px;
+    padding: 0 16px; margin: 0 -16px 12px; min-height: 0;
+    background: transparent; box-shadow: none; border-radius: 0;
+  }
+  .wsum::-webkit-scrollbar { display: none; }
+  .wsum-head { display: none; }
+  .wsum-mods { flex-wrap: nowrap; gap: 12px; margin-right: 6px; }
+  .wsum-chips { flex: none; flex-wrap: nowrap; max-width: none; }
+  .wsum-chip { flex: none; max-width: none; }
+  .wsum-chip { background: var(--card); box-shadow: 0 0 0 0.5px rgba(45, 63, 53, 0.12); }
+}
+
+/* 28.11 (правка власниці): шапка (ноутбук) — наскрізна лінія 1 px separator-strong під шапкою на всю ширину екрана;
+   від заголовка до лінії 24, від лінії до зведення тижня (або до календаря, якщо зведення немає) 32;
+   заголовок без бічних відступів — його лівий край на одній лінії зі зведенням і сіткою тижня
+   (зі згорнутою лівою панеллю — margin-left 16). Праве меню — на рівні зведення: --side-top + 3. */
+@media (min-width: 761px) {
+  .app { overflow-x: clip; }
+  .app > .top { position: relative; padding-left: 0; padding-right: 0; margin-bottom: 35px; }
+  .app.left-closed > .top { margin-left: 16px; }
+  .top .title-block { position: relative; }
+  .top .title-block::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 24px);
+    left: -100vw;
+    right: -100vw;
+    height: 1px;
+    background: var(--sep-strong, rgba(45, 63, 53, .29));
+    pointer-events: none;
+  }
+  .side { top: calc(var(--side-top, 88px) + 3px); }
+}
+
+/* 28.11, вечір (ваєр власниці v8): зведення тижня — лише три числа в один рядок: «12 подій заплановано»,
+   «2 людей привітати», «3 активності» (пара з нулем не показується). Число 12/700, підпис 12/400, між ними пробіл,
+   між парами 24. Підкладка світла rgba(45,63,53,.04), висота 32, радіус 10, відступи 12 зліва й 4 справа
+   (там «×» — кругла кнопка 24 без підкладки, закриває блок до кінця тижня). Від лінії під шапкою до блоку 12,
+   від блоку до календаря 12. Телефон — те саме, короткі підписи («12 подій · 2 привітати · 3 активності»). */
+.wsum {
+  display: flex; align-items: center; flex-wrap: nowrap; gap: 24px;
+  height: 32px; min-height: 0; padding: 0 4px 0 12px; margin: 0 0 12px;
+  background: rgba(45, 63, 53, 0.04); border-radius: 10px; box-shadow: none; overflow: visible;
+}
+.wsum-n { font-size: 12px; font-weight: 400; line-height: 1; color: var(--ink); white-space: nowrap; }
+.wsum-n b { font-weight: 700; }
+.wsum .wsum-close {
+  margin-left: auto; flex: none; width: 24px; height: 24px; border-radius: 12px;
+  background: transparent; color: var(--muted);
+}
+.wsum .wsum-close:hover { background: rgba(45, 63, 53, 0.08); color: var(--ink); }
+@media (min-width: 761px) {
+  .app.wsum-on > .top { margin-bottom: 14px; }
+}
+@media (max-width: 760px) {
+  .wsum { gap: 20px; padding: 0 4px 0 12px; margin: 0 0 12px; background: rgba(45, 63, 53, 0.04); border-radius: 10px; overflow: visible; }
+  .wsum-long { display: none; }
+}
+
+/* 28.11, ніч (правка власниці): відступи шапки (ноутбук). Від верху екрана до шапки (кнопок 40) — 16,
+   від шапки до лінії — 16, від лінії до зведення тижня — 24, від зведення до календаря — 24
+   (зведення немає чи його закрито — від лінії до календаря 24). Заголовок лівої панелі й язичок «задачі»
+   піднято разом із датами тижня (22 від верху), праве меню — на рівні зведення / календаря (--side-top + 3 у App.tsx). */
+@media (min-width: 761px) {
+  .app { padding-top: 13px; }
+  .app > .top,
+  .app.wsum-on > .top { margin-bottom: 24px; }
+  .top .title-block::after { top: calc(100% + 22px); }
+  .wsum { margin-bottom: 24px; }
+  .lp { padding-top: 22px; }
+  .lp-tab { top: 22px; }
+}
+
+/* 28.11, ніч (правка власниці): відвідування занять. Картки спорту й хобі в тижні (сьогодні й у минулому) —
+   коло 16 ліворуч угорі (6 від лівого краю, 5 від верху; назва й час — за ним, відступ зліва 28): порожнє — біле 60 % з контуром 1.5 ink, відвідано — ink з білою галочкою 10;
+   коротка подія — коло 12, компактна — по центру висоти. Відмітка — settings.done, як у статистиці (вона оновлюється сама).
+   Телефон — коло 22 праворуч у рядку дня. Короткий перегляд (правки власниці) — у всіх своїх подій (не Google і не страви — страви як були):
+   угорі смуга кольору модуля до країв картки (верхні кути 24), висота 56 — трохи нижча за круглі кнопки (олівець,
+   кошик, «×» 30 по центру смуги); на смузі патерн з маленьких іконок модуля (12, сітка 40). Далі на білому: назва,
+   дата, повторення, задачі («+ Додати задачу»), «Зроблено» у ФОП і улюбленця прибрано (позначка — лише спорт і хобі); у спорту й хобі останньою —
+   звичайна велика кнопка fill 42 на всю ширину «Відзначити відвідування» (галочка 14), відвідано — «Відвідано»
+   з колом ink 18 і білою галочкою (повторне натискання знімає відмітку). */
+.visit-check {
+  position: relative; flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1.5px solid var(--ink); background: rgba(255, 255, 255, 0.6); color: #fff; cursor: pointer;
+  transition: background-color 0.15s, transform 0.15s;
+}
+.visit-check:hover { background: #fff; }
+.visit-check.on { background: var(--ink); border-color: var(--ink); }
+.visit-check svg { fill: currentColor; }
+.visit-check:focus-visible { outline: 2px solid var(--now); outline-offset: 2px; }
+.visit-check::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+.event .ev-visit { position: absolute; top: 5px; left: 6px; z-index: 1; }
+.event.has-visit { padding-left: 28px; }
+.event.compact .ev-visit { top: 50%; margin-top: -8px; }
+.event.short.has-visit { padding-left: 20px; }
+.event.short .ev-visit { top: 50%; left: 4px; margin-top: -6px; border-width: 1px; }
+.period-card .ev-visit { position: absolute; top: 4px; left: 6px; z-index: 2; pointer-events: auto; }
+.row-item .row-visit { margin-left: auto; align-self: center; }
+.row-item .row-visit::before { inset: -11px; }
+
+.ev-plain { display: contents; }
+.ev-hero {
+  margin: -20px -20px 4px; height: 56px; padding: 0 12px 0 20px; box-sizing: border-box; border-radius: 24px 24px 0 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.ev-hero { justify-content: flex-end; background-repeat: repeat; background-size: 40px 40px; }
+.ev-hero .event-view-tools .round-btn { color: inherit; }
+.ev-hero .event-view-tools .round-btn:hover { background: rgba(45, 63, 53, 0.1); }
+.event-view .ev-visit-btn {
+  width: 100%; height: 42px; justify-content: center; gap: 8px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--ink);
+}
+.ev-visit-btn .ev-visit-ic { display: inline-flex; align-items: center; justify-content: center; }
+.ev-visit-btn .ev-visit-ic svg { fill: currentColor; }
+.ev-visit-btn.on .ev-visit-ic { width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: #fff; }
+/* Компактна картка страви (29.11, макет погоджено власницею): клік по страві в календарі — короткий перегляд
+   у вигляді картки страви (src/food/DishPeek.tsx, EventView з dish). Фото на всю ширину 168 (телефон 200), без фото —
+   блок кольору харчування з іконкою 36; поверх фото — білі кола 30 за 12 від країв: «i» ліворуч, олівець, кошик, «×»
+   праворуч; під фото — відступи 16 / 20 / 20, між елементами 12: назва 16 bold і дата 12 muted, посилання на рецепт
+   12/500 з підкресленням, інгредієнти (заголовок 12/600, перелік 12 muted до 2 рядків), «+ Додати задачу»,
+   «Надіслати в Telegram» — чорна 40 на всю ширину. */
+.event-view.dish-peek { padding: 0; gap: 0; overflow: hidden; }
+.dish-peek-photo { position: relative; height: 168px; display: flex; align-items: center; justify-content: center; background: #eee; }
+.dish-peek-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dish-peek-photo > svg { fill: currentColor; }
+.dish-peek-tools { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
+.dish-peek-tools.left { right: auto; left: 12px; }
+.dish-peek-tools .round-btn { width: 30px; height: 30px; background: rgba(255, 255, 255, 0.92); color: var(--ink); }
+.dish-peek-tools .round-btn:hover { background: #fff; }
+.dish-peek-tools .round-btn.on { background: var(--ink); color: #fff; }
+.dish-peek-tools .round-btn svg { fill: currentColor; }
+.dish-peek-in { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+.dish-peek-link { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: -4px; font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--ink); text-decoration: underline; text-decoration-color: rgba(60, 60, 67, 0.29); text-underline-offset: 3px; }
+.dish-peek-link svg { flex: none; fill: currentColor; }
+.dish-peek-link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dish-peek-ingr { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 0.5px solid var(--sep); }
+.dish-peek-ingr h3 { margin: 0; font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.dish-peek-ingr p { margin: 0; font-size: 12px; line-height: 1.3; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dish-peek-in .checklist:not(.empty) { padding-top: 12px; }
+.dish-peek-send.btn.primary { width: 100%; height: 40px; justify-content: center; gap: 6px; padding: 0 16px; font-size: 12px; font-weight: 600; }
+.dish-peek-send svg { fill: currentColor; }
+.event-view-overlay.phone .event-view.dish-peek { padding-bottom: 8px; }
+.event-view-overlay.phone .dish-peek-photo { height: 200px; }
+
+/* 29.11 — цілі (артборди «мій календар — цілі реченням», погоджено власницею; src/components/GoalsPanel.tsx).
+   Картка правого меню «цілі» (друга іконка: асистент, цілі, страви, статистика), на телефоні — вікно знизу на тлі сторінки.
+   Крок 1: заголовок «цілі на РРРР» 26, «крок 1 з 2» 11/600 і смуга 80 × 4, опис 12; поле на всю вільну висоту без рамок —
+   16/500, одразу курсор, приклад сірим rgba(45,63,53,.38); унизу «або оберіть готові» — теги 28 (обраний — ink з галочкою)
+   і «Далі» 42. Крок 2 «як часто»: речення з виділеним на сірому блоці 16, рядки 60 — плитка 30, назва 14/600,
+   одиниця 12/500 зі стрілкою, лічильник «− N +» (кола 28 fill; пунктир — запропоновано), «+ Додати ціль», «Назад» 42 і
+   «Додати N цілей». Список «цілі РРРР»: опис під заголовком, білі картки 16 через 8 з «N з M». Хрестиків на кроках немає. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.goals-dialog { gap: 16px; overflow: hidden; }
+.gl-head { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.gl-head h2 { font-size: 26px; line-height: 1.15; }
+.gl-step { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.gl-bar { width: 80px; height: 4px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.gl-bar i { display: block; height: 100%; border-radius: 999px; background: var(--ink); }
+.gl-desc { flex: none; margin: 0; font-size: 12px; line-height: 1.45; color: var(--label2); }
+.gl-desc b { font-weight: 600; color: var(--ink); }
+.gl-text-wrap { flex: 1; min-height: 120px; display: flex; }
+.gl-text {
+  flex: 1; width: 100%; resize: none; border: 0; outline: none; background: transparent; padding: 0;
+  font-size: 16px; font-weight: 500; line-height: 1.5; color: var(--ink); caret-color: var(--ink);
+}
+.gl-text::placeholder { color: rgba(45, 63, 53, 0.38); }
+.gl-text:focus-visible { outline: none; }
+.gl-tags-block { flex: none; display: flex; flex-direction: column; gap: 10px; }
+.gl-tags-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.gl-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.gl-tag {
+  display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 999px;
+  border: 0.5px solid var(--sep); background: var(--card); color: var(--ink); font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.gl-tag:hover { background: #fafafc; }
+.gl-tag.on { padding-left: 8px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font-weight: 600; }
+.gl-foot { flex: none; display: flex; align-items: center; gap: 12px; }
+.gl-count { flex: 1; font-size: 12px; color: var(--muted); }
+.gl-btn.btn.primary { height: 42px; padding: 0 20px; font-size: 13px; box-shadow: none; }
+.gl-btn.btn.primary:disabled { background: var(--fill); color: var(--muted); cursor: default; }
+.gl-back.round-btn { width: 42px; height: 42px; background: var(--fill); color: var(--ink); }
+.gl-back.round-btn:hover { background: rgba(36, 136, 197, 0.2); }
+.gl-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.gl-sentence { flex: none; background: var(--bg); border-radius: 16px; padding: 14px 16px; font-size: 14px; font-weight: 500; line-height: 1.85; }
+.gl-mark-name { border-radius: 6px; padding: 2px 5px; font-weight: 600; color: var(--ink); }
+.gl-mark-freq { font-weight: 600; text-decoration: underline dotted 1.5px; text-underline-offset: 4px; }
+.gl-rows { flex: none; display: flex; flex-direction: column; }
+.gl-row { display: flex; align-items: center; gap: 8px; min-height: 60px; }
+.gl-rows .gl-row + .gl-row { border-top: 1px solid rgba(45, 63, 53, 0.12); }
+.gl-tile { width: 30px; height: 30px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.gl-tile-empty { border: 1.5px dashed var(--sep-strong); }
+.gl-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gl-name { font-size: 14px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
+.gl-name-input { min-width: 0; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: transparent; padding: 0 0 2px; font-size: 14px; font-weight: 600; outline: none; }
+.gl-name-input::placeholder { color: rgba(45, 63, 53, 0.38); font-weight: 500; }
+.gl-name-input:focus-visible { outline: none; }
+.gl-unit { position: relative; align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; }
+.gl-unit select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.gl-stepper { flex: none; display: flex; align-items: center; gap: 2px; }
+.gl-stepper button {
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 999px; background: var(--fill); color: var(--ink);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.gl-stepper button:hover { background: rgba(36, 136, 197, 0.2); }
+.gl-n { min-width: 26px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; border-bottom: 1.5px solid transparent; font-variant-numeric: tabular-nums; }
+.gl-n.guess { border-bottom: 1.5px dashed rgba(45, 63, 53, 0.45); }
+.gl-hint { flex: none; font-size: 11px; line-height: 1.35; color: var(--muted); }
+.gl-list { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.gl-card { display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border-radius: 16px; background: var(--card); }
+.gl-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gl-sub { font-size: 12px; color: var(--muted); }
+.gl-score { flex: none; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.gl-card-add { flex-direction: column; align-items: stretch; gap: 12px; padding: 12px; }
+.gl-card-add .gl-row { min-height: 0; gap: 10px; }
+.gl-card-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.gl-card-actions .btn.small { height: 32px; padding: 0 14px; box-shadow: none; }
+.gl-card-actions .btn.primary:disabled { background: var(--fill); color: var(--muted); cursor: default; }
+.gl-more.text-add { flex: none; }
+/* «Записати цілі на РРРР» у зведенні тижня (грудень–січень, поки цілей немає) */
+.wsum-goals {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; margin-left: auto;
+  border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.wsum .wsum-goals + .wsum-close { margin-left: 0; }
+/* телефон: кнопка «цілі» ліворуч від задач, вікно знизу на тлі сторінки (білі картки цілей видно) */
+.fab-goals { right: 208px; }
+.fab-goals.no-tasks { right: 144px; }
+.overlay .goals-dialog { height: min(760px, calc(100dvh - 44px)); background: var(--page); }
+.overlay .goals-dialog .gl-text-wrap { min-height: 96px; }
+/* на телефоні в зведенні немає місця — цілі відкриваються кнопкою внизу */
+@media (max-width: 760px) { .wsum-goals { display: none; } }
+
+/* 30.11 (після огляду коду): запобіжник замість білого екрана — картка посередині сторінки */
+.crash { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: #f7f7f8; }
+.crash-card { width: min(400px, 100%); background: #fff; border-radius: 24px; padding: 24px; box-shadow: 0 8px 32px rgba(45, 63, 53, 0.08); }
+.crash-title { margin: 0 0 8px; font-size: 24px; line-height: 1.2; color: var(--ink); }
+.crash-text { margin: 0 0 20px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.crash-btn { height: 42px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; }
+
+/* 30.11 (правки власниці, артборд «мій календар — відмічання в статистиці», варіант В): статистика — міні-календарі.
+   «відмічено N з M» — праворуч у рядку місяця. Кожна ціль — свій місяць пн–нд, по два в ряд, між календарями 24.
+   Над календарем назва цілі 16/600 і «N з M» 12 muted; дні тижня 10/600 muted; клітинки 16 через 3, радіус 4:
+   колір цілі — відмічено; колір цілі з білою крапкою 4 — відмічено без плану; біла з контуром 1.5 кольору цілі —
+   заплановано, не відмічено; rgba(45,63,53,.08) — не заплановано (сьогодні — rgba(36,136,197,.2)). */
+.stats-dialog .sm-sum { margin-left: auto; }
+.stats-dialog .sm { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.sm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.sm-cal { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sm-head { display: flex; flex-direction: column; min-width: 0; }
+.sm-name { font-size: 16px; font-weight: 600; line-height: 20px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-count { font-size: 12px; line-height: 16px; color: var(--muted); }
+.sm-month { display: flex; flex-direction: column; gap: 3px; }
+.sm-week { display: flex; gap: 3px; }
+.sm-wd span { flex: none; width: 16px; text-align: center; font-size: 10px; font-weight: 600; line-height: 12px; color: var(--muted); }
+.sm-cell {
+  flex: none; display: grid; place-items: center; width: 16px; height: 16px; padding: 0; margin: 0; box-sizing: border-box;
+  border-radius: 4px; border: 1.5px solid transparent; background: rgba(45, 63, 53, 0.08); cursor: pointer;
+}
+.sm-cell.blank { background: transparent; cursor: default; }
+.sm-cell.free.today { background: rgba(36, 136, 197, 0.2); }
+.sm-cell.plan { background: #fff; border-color: var(--gd, var(--ink)); }
+.sm-cell.done { background: var(--gc); border-color: var(--gc); }
+.sm-cell i { display: block; width: 4px; height: 4px; border-radius: 999px; background: var(--gt, #fff); }
+button.sm-cell:disabled { cursor: default; }
+button.sm-cell:not(:disabled):hover { box-shadow: 0 0 0 3px rgba(45, 63, 53, 0.16); }
+.sm-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--muted); }
+.sm-key span { display: inline-flex; align-items: center; gap: 6px; }
+.sm-key .sm-cell { width: 10px; height: 10px; border-radius: 3px; cursor: default; }
+.sm-key .sm-cell i { width: 3px; height: 3px; }
+.sg-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.sg-write { height: 32px; padding: 0 14px; font-size: 12px; font-weight: 600; }
